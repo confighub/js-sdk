@@ -6525,7 +6525,7 @@ export type ListAllAttestationsApiArg = {
     An example conjunction is:
     `CreatedAt >= '2025-01-07' AND Slug = 'test' AND Labels.mykey = 'myvalue'`.
     
-    Supported attributes for filtering on Attestation: AttestationID, ChangeOrderID, Claims, CreatedAt, EvidenceAttestationIDs, ExpiresAt, Hash, HiddenReason, Note, OrganizationID, Permissions, ReleaseID, Result, RevokedAttestationID, SpaceID, Type, UserID.
+    Supported attributes for filtering on Attestation: AttestationID, ChangeOrderID, Claims, CreatedAt, EvidenceAttestationIDs, ExpiresAt, Hash, HiddenReason, Note, OrganizationID, Permissions, ReleaseID, Result, RevokedAttestationID, SpaceID, Type, UpstreamSpaceIDs, UserID.
     
     The whole string must be query-encoded. */
   where?: string;
@@ -15939,7 +15939,7 @@ export type ListExtendedAttestationsApiArg = {
     An example conjunction is:
     `CreatedAt >= '2025-01-07' AND Slug = 'test' AND Labels.mykey = 'myvalue'`.
     
-    Supported attributes for filtering on Attestation: AttestationID, ChangeOrderID, Claims, CreatedAt, EvidenceAttestationIDs, ExpiresAt, Hash, HiddenReason, Note, OrganizationID, Permissions, ReleaseID, Result, RevokedAttestationID, SpaceID, Type, UserID.
+    Supported attributes for filtering on Attestation: AttestationID, ChangeOrderID, Claims, CreatedAt, EvidenceAttestationIDs, ExpiresAt, Hash, HiddenReason, Note, OrganizationID, Permissions, ReleaseID, Result, RevokedAttestationID, SpaceID, Type, UpstreamSpaceIDs, UserID.
     
     The whole string must be query-encoded. */
   where?: string;
@@ -26755,6 +26755,8 @@ export type AttestationRead = {
   Type?: string;
   /** The timestamp when the entity was last updated in "2023-01-01T12:00:00Z" format. */
   UpdatedAt?: string;
+  /** The Spaces, of the Units those covered were cloned from, in which the attester was permitted to Approve when they recorded the Attestation. When a change is merged back from a clone over a Link, as a draft's is when it lands, and arrives with the content covered, the Attestation counts on it in these Spaces. (readonly) */
+  UpstreamSpaceIDs?: Uuid[];
   /** The authenticated User that created the Attestation. */
   UserID?: string;
   /** An entity-specific sequence number used for optimistic concurrency control. The value read must be sent in calls to Update. */
@@ -27331,7 +27333,7 @@ export type ExtendedAuditEventRead = {
 export type ChangeOrderReviewRequest = {
   /** When the review was requested, by the server's clock. A new request is stamped with the current time, and an existing one keeps its time; sending a later time than the one recorded re-requests the review, and stamps it with the current time. */
   RequestedAt?: string;
-  /** The stage whose Spaces are to be reviewed, which is where an Attestation recorded with that TargetStage goes. Empty is the change order's own Space. */
+  /** The stage whose Spaces are to be reviewed, which is where an Attestation recorded with that TargetStage goes. Empty is the change order's Origins, the Spaces the change comes from. */
   Stage?: string;
   /** The User asked to review. */
   UserID: string;
@@ -27341,7 +27343,7 @@ export type ChangeOrderReviewRequestRead = {
   RequestedAt?: string;
   /** Who requested the review, or last re-requested it. Set by the server. */
   RequestedByUserID?: string;
-  /** The stage whose Spaces are to be reviewed, which is where an Attestation recorded with that TargetStage goes. Empty is the change order's own Space. */
+  /** The stage whose Spaces are to be reviewed, which is where an Attestation recorded with that TargetStage goes. Empty is the change order's Origins, the Spaces the change comes from. */
   Stage?: string;
   /** The User asked to review. */
   UserID: string;
@@ -27355,7 +27357,7 @@ export type ChangeOrder = {
   };
   /** ChangeOrderID uniquely identifies a change order within the system. */
   ChangeOrderID?: string;
-  /** ChangeWorkflowID is the ChangeWorkflow this ChangeOrder is promoted under. It says which workflow the stored copy was taken from, and keeps saying so after that workflow has been edited or deleted, which is why it is not a foreign key. Every Space the ChangeOrder is headed for has to be selected by one of the workflow's Stages, since a Space in none of them cannot be promoted into; the ChangeOrder's own Space is exempt when the change is already there, as it is for UpgradeUnit and MergeUnits. Creating a ChangeOrder, or an update adding a Space to InScopeSpaceIDs, is refused otherwise. */
+  /** ChangeWorkflowID is the ChangeWorkflow this ChangeOrder is promoted under. It says which workflow the stored copy was taken from, and keeps saying so after that workflow has been edited or deleted, which is why it is not a foreign key. Every Space the ChangeOrder is headed for has to be selected by one of the workflow's Stages, since a Space in none of them cannot be promoted into; an Origin of the ChangeOrder is exempt when the change is already there, as it is for UpgradeUnit and MergeUnits. Creating a ChangeOrder, or an update adding a Space to InScopeSpaceIDs, is refused otherwise. */
   ChangeWorkflowID?: string;
   /** An optional set of gates that, if any is present, will block deletion. */
   DeleteGates?: {
@@ -27369,7 +27371,7 @@ export type ChangeOrder = {
   EndTagID?: string;
   /** The reason the entity is hidden, if it is. A hidden entity is left out of List and Search results, and of what bulk operations act on, unless the include_hidden parameter names its reason or is *, or the where parameter names the entity by Slug or ID. ConfigHub/YAML Units are created hidden with the reason BackingUnit unless given another. */
   HiddenReason?: string;
-  /** InScopeSpaceIDs is where the ChangeOrder is headed: the Spaces it propagates into, recorded as a list rather than asked again on each read. When WhereSpace or SpaceFilterID is set, the server writes it from that selection, and a write naming a different list is refused; otherwise the client supplies it. Empty names a change without saying where it is headed, in which case the Spaces the ChangeOrder's Links reach when its scope is derived are recorded instead; an Invoke ChangeOrder has no Links to fall back on and requires a non-empty list. ResolvedSpaceIDs and ReleasedSpaceIDs are measured against it. Changing it re-derives what the ChangeOrder covers. */
+  /** InScopeSpaceIDs is where the ChangeOrder is headed: the Spaces it propagates into, recorded as a list rather than asked again on each read. When WhereSpace or SpaceFilterID is set, the server writes it from that selection, and a write naming a different list is refused; otherwise the client supplies it. Empty names a change without saying where it is headed, in which case the Spaces the ChangeOrder's Links reach when its scope is derived are recorded instead; an Invoke ChangeOrder has no Links to fall back on and requires a non-empty list. The list given at creation is what OriginSpaceIDs is worked out from, and may name the Origins as well. ResolvedSpaceIDs and ReleasedSpaceIDs are measured against it. Changing it re-derives what the ChangeOrder covers, but not its Origins. */
   InScopeSpaceIDs?: Uuid[];
   /** InvocationID is the Invocation an Invoke ChangeOrder runs. Required for that UpdateType and refused for the others. Naming it here is what makes every Space in scope receive the same update: the invoke API takes what it runs from the ChangeOrder. Immutable. */
   InvocationID?: string;
@@ -27385,11 +27387,11 @@ export type ChangeOrder = {
   };
   /** Permissions to access this change order. */
   Permissions?: Permissions;
-  /** How the ChangeOrder marks the Units its change does not change, and the default PriorRevisions for its promotions. Include (the default), Skip, Error and Defer mark such a Unit at the Revision its followers have taken, or at its LastReleasedRevisionNum when that is later, or at its head if it has neither, so promoting the change does not move it; a promotion then merges a changed Unit's Revisions from before the change (Include), passes over them for good (Skip), refuses (Error), or takes only the change and leaves them pending, to be taken or skipped later (Defer). All marks every such Unit at its head, so promoting the change brings every Unit up to the Space it takes from. Immutable: the ChangeOrder's own Space is marked when it is created. */
+  /** How the ChangeOrder marks the Units its change does not change, and the default PriorRevisions for its promotions. Include (the default), Skip, Error and Defer mark such a Unit at the Revision its followers have taken, or at its LastReleasedRevisionNum when that is later, or at its head if it has neither, so promoting the change does not move it; a promotion then merges a changed Unit's Revisions from before the change (Include), passes over them for good (Skip), refuses (Error), or takes only the change and leaves them pending, to be taken or skipped later (Defer). All marks every such Unit at its head, so promoting the change brings every Unit up to the Space it takes from. Immutable: the ChangeOrder's Origins are marked when it is created. */
   PriorRevisions?: "Include" | "Skip" | "Error" | "All" | "Defer";
   /** What a Release of the ChangeOrder does with a bundled Unit's Revisions from before the change: those after its LastReleasedRevisionNum, up to the one the start Tag marks. Include (the default) releases them; Error refuses the publish, naming them and the ChangeOrders they belong to. A publish's PriorRevisions overrides it. */
   ReleasePriorRevisions?: "Include" | "Error";
-  /** ReviewRequests records whose review the change is waiting for: for each, the stage whose Spaces are to be reviewed (empty for the change order's own Space), the User, and when and by whom the review was requested. A request is not cleared when the review is given; whether a reviewer has reviewed is read from their Attestations. A merge patch replaces the list whole. At most 256. */
+  /** ReviewRequests records whose review the change is waiting for: for each, the stage whose Spaces are to be reviewed (empty for the change order's Origins), the User, and when and by whom the review was requested. A request is not cleared when the review is given; whether a reviewer has reviewed is read from their Attestations. A merge patch replaces the list whole. At most 256. */
   ReviewRequests?: ChangeOrderReviewRequest[];
   /** Unique URL-safe identifier for the entity. */
   Slug: string;
@@ -27397,11 +27399,11 @@ export type ChangeOrder = {
   SpaceFilterID?: string;
   /** Unique identifier for a space. */
   SpaceID?: string;
-  /** Where the ChangeOrder starts on each Unit of its Space, as a revision selector -- Tag:, ChangeSet:, ChangeOrder:, Release: or Revision:, optionally with Before:, but not a number, since each Unit numbers its own Revisions -- resolved on each Unit it names a Revision of. Before:ChangeOrder:<id> reissues a ChangeOrder that stopped partway together with its fix: targets that took it take only what is new, and the rest take both. Targets behind the start are handled as PriorRevisions says when the ChangeOrder is promoted, and targets past it take what of the range they have not merged. Read only at creation and not stored; the start Tag records where each Unit's interval begins. Without it, each Unit starts at the latest Revision the targets have taken, so the ChangeOrder is the change none of them has. */
+  /** Where the ChangeOrder starts on each Unit of its Origins, as a revision selector -- Tag:, ChangeSet:, ChangeOrder:, Release: or Revision:, optionally with Before:, but not a number, since each Unit numbers its own Revisions -- resolved on each Unit it names a Revision of. Before:ChangeOrder:<id> reissues a ChangeOrder that stopped partway together with its fix: destinations that took it take only what is new, and the rest take both. Destinations behind the start are handled as PriorRevisions says when the ChangeOrder is promoted, and destinations past it take what of the range they have not merged. Read only at creation and not stored; the start Tag records where each Unit's interval begins. Without it, each Unit starts at the latest Revision the destinations have taken, so the ChangeOrder is the change none of them has. */
   StartRevision?: string;
   /** UnitFilterID references a Filter (with From=Unit) narrowing the same selection as WhereUnit, conjoined with it. Refused on the other UpdateTypes. Immutable. */
   UnitFilterID?: string;
-  /** UpdateType is how this ChangeOrder propagates. UpgradeUnit, the clone lineage, is the default, and MergeUnits is the other Link type it follows; both take the change from Revisions the source Unit already has. Invoke is the third: the change is one Invocation run in each Space in scope, and the ChangeOrder is created before any of it has happened. Insert, Upsert, and TransformPaths carry a change to Units outside the ChangeOrder's scope into the Spaces in scope: every Space in scope resolves its Links of that type to those Units at the Revision each was at when the ChangeOrder was created. Those Links must not be AutoUpdate, and InScopeSpaceIDs, or a selection that fills it in, is required. */
+  /** UpdateType is how this ChangeOrder propagates. UpgradeUnit, the clone lineage, is the default, and MergeUnits is the other Link type it follows; both take the change from Revisions the Units of its Origins (OriginSpaceIDs) already have. Invoke is the third: the change is one Invocation run in each Space in scope, and the ChangeOrder is created before any of it has happened. Insert, Upsert, and TransformPaths carry a change to Units of its Origins into the Spaces in scope: every Space in scope resolves its Links of that type to those Units at the Revision each was at when the ChangeOrder was created. Those Links must not be AutoUpdate, and InScopeSpaceIDs, or a selection that fills it in, is required. */
   UpdateType?: string;
   /** An entity-specific sequence number used for optimistic concurrency control. The value read must be sent in calls to Update. */
   Version?: number;
@@ -27483,7 +27485,7 @@ export type ChangeWorkflowFinalStage = {
 export type ChangeWorkflowStage = {
   /** Identifies the stage within the workflow, and is what a promotion reports the change as having entered. Unique within a workflow. */
   Name: string;
-  /** The stage's entry gates, each naming a built-in check or one declared in CustomPrerequisites. Evaluated over every Space of the stage before this one; the first stage's are evaluated over the Space the ChangeOrder resides in, and refused for Invoke and fan-out ChangeOrders, whose change is in no Space before it is promoted. */
+  /** The stage's entry gates, each naming a built-in check or one declared in CustomPrerequisites. Evaluated over every Space of the stage before this one; the first stage's are evaluated over the ChangeOrder's Origins, and refused for Invoke and fan-out ChangeOrders, whose change is in no Space before it is promoted. */
   Prerequisites?: string[];
   /** Gates on publishing a Release for a change order in one of the stage's Spaces, each naming one declared in AttestationPrerequisites, Validated, or Distinct. Validated is what publishing checks of what the Release bundles -- its Revisions' ValidationErrors and its Release triggers -- shown among the gates. Distinct is no resource the Release bundles being released to its Target more than once: by another Unit the Release bundles, or by a Unit of any Space whose release Target is the same, as each Unit was last released. Evaluated over the Revisions the Release bundles. */
   ReleasePrerequisites?: string[];
@@ -27499,6 +27501,24 @@ export type ChangeWorkflowSpec = {
   Final?: ChangeWorkflowFinalStage;
   /** The stages a change is promoted through, in order. Ordered between stages and unordered within one. A workflow governing a ChangeOrder needs at least one; one governing a ChangeSet has none. */
   Stages?: ChangeWorkflowStage[];
+};
+export type ChangeOrderDestinationStartUnit = {
+  /** Whether the Space does not have the Unit at all. A promotion adds it if the ChangeOrder carries some of the Unit, or takes every Unit (PriorRevisions All), and otherwise leaves it out. */
+  Missing?: boolean;
+  /** How many Revisions of the change to the Unit the Space has not taken, when it has the Unit. */
+  Pending?: number;
+  /** How many of those come before where the ChangeOrder starts on the Unit, so a promotion takes them as PriorRevisions says rather than as the ChangeOrder's. */
+  PendingBeforeStart?: number;
+  /** The Unit of the Origins. */
+  UnitID?: string;
+};
+export type ChangeOrderDestinationStart = {
+  /** How much of the change the Space has, as a code: All, Some, or None. One that has All can be left out of the Spaces in scope without keeping any of the change from it. */
+  Has?: string;
+  /** The Space. */
+  SpaceID?: string;
+  /** The Units of the Origins that the Space lacks some of the change to. */
+  Units?: ChangeOrderDestinationStartUnit[];
 };
 export type ChangeOrderPromotionFailureLink = {
   Error?: string;
@@ -27562,7 +27582,7 @@ export type ChangeOrderRead = {
   ChangeOrderID?: string;
   /** ChangeWorkflow governs how this ChangeOrder is promoted: the ordered stages it moves through and the gates that have to pass before it enters one. It is a copy taken when the workflow was associated, not a reference, so editing the ChangeWorkflow afterwards cannot change the rules a rollout already started under. Empty is a ChangeOrder no workflow governs, which is promoted ungated. */
   ChangeWorkflow?: ChangeWorkflowSpec;
-  /** ChangeWorkflowID is the ChangeWorkflow this ChangeOrder is promoted under. It says which workflow the stored copy was taken from, and keeps saying so after that workflow has been edited or deleted, which is why it is not a foreign key. Every Space the ChangeOrder is headed for has to be selected by one of the workflow's Stages, since a Space in none of them cannot be promoted into; the ChangeOrder's own Space is exempt when the change is already there, as it is for UpgradeUnit and MergeUnits. Creating a ChangeOrder, or an update adding a Space to InScopeSpaceIDs, is refused otherwise. */
+  /** ChangeWorkflowID is the ChangeWorkflow this ChangeOrder is promoted under. It says which workflow the stored copy was taken from, and keeps saying so after that workflow has been edited or deleted, which is why it is not a foreign key. Every Space the ChangeOrder is headed for has to be selected by one of the workflow's Stages, since a Space in none of them cannot be promoted into; an Origin of the ChangeOrder is exempt when the change is already there, as it is for UpgradeUnit and MergeUnits. Creating a ChangeOrder, or an update adding a Space to InScopeSpaceIDs, is refused otherwise. */
   ChangeWorkflowID?: string;
   /** The timestamp when the entity was created in "2023-01-01T12:00:00Z" format. */
   CreatedAt?: string;
@@ -27572,6 +27592,8 @@ export type ChangeOrderRead = {
   };
   /** Description is a human-readable description of the change. */
   Description?: string;
+  /** DestinationStarts says how much of the change each Space that takes it from the Origins has, when they disagree on where a Unit starts. Each Unit starts at the latest Revision any of them has taken, so the change it names is what none of them has: a Space behind that takes what it lacks as PriorRevisions says, and not as part of the ChangeOrder. A Space that has all of it can be left out, with InScopeSpaceIDs or with a WhereSpace over Space labels, and StartRevision names an earlier start. Returned by a create, including a dry run, and not stored. (readonly) */
+  DestinationStarts?: ChangeOrderDestinationStart[];
   /** Friendly name for the entity. */
   DisplayName?: string;
   /** EndTagID is the identifier of the set of Revisions that end the ChangeOrder. The ChangeOrder always mints this Tag itself; supplying one at creation adopts its marks as the boundary, and the supplied Tag is recorded as AdoptedEndTagID and never written to. Without one the boundary is each Unit's head Revision. */
@@ -27580,7 +27602,7 @@ export type ChangeOrderRead = {
   EntityType?: string;
   /** The reason the entity is hidden, if it is. A hidden entity is left out of List and Search results, and of what bulk operations act on, unless the include_hidden parameter names its reason or is *, or the where parameter names the entity by Slug or ID. ConfigHub/YAML Units are created hidden with the reason BackingUnit unless given another. */
   HiddenReason?: string;
-  /** InScopeSpaceIDs is where the ChangeOrder is headed: the Spaces it propagates into, recorded as a list rather than asked again on each read. When WhereSpace or SpaceFilterID is set, the server writes it from that selection, and a write naming a different list is refused; otherwise the client supplies it. Empty names a change without saying where it is headed, in which case the Spaces the ChangeOrder's Links reach when its scope is derived are recorded instead; an Invoke ChangeOrder has no Links to fall back on and requires a non-empty list. ResolvedSpaceIDs and ReleasedSpaceIDs are measured against it. Changing it re-derives what the ChangeOrder covers. */
+  /** InScopeSpaceIDs is where the ChangeOrder is headed: the Spaces it propagates into, recorded as a list rather than asked again on each read. When WhereSpace or SpaceFilterID is set, the server writes it from that selection, and a write naming a different list is refused; otherwise the client supplies it. Empty names a change without saying where it is headed, in which case the Spaces the ChangeOrder's Links reach when its scope is derived are recorded instead; an Invoke ChangeOrder has no Links to fall back on and requires a non-empty list. The list given at creation is what OriginSpaceIDs is worked out from, and may name the Origins as well. ResolvedSpaceIDs and ReleasedSpaceIDs are measured against it. Changing it re-derives what the ChangeOrder covers, but not its Origins. */
   InScopeSpaceIDs?: Uuid[];
   /** InvocationID is the Invocation an Invoke ChangeOrder runs. Required for that UpdateType and refused for the others. Naming it here is what makes every Space in scope receive the same update: the invoke API takes what it runs from the ChangeOrder. Immutable. */
   InvocationID?: string;
@@ -27590,13 +27612,15 @@ export type ChangeOrderRead = {
   };
   /** Unique identifier for an organization. */
   OrganizationID?: string;
+  /** OriginSpaceIDs is where the change comes from: the Spaces whose Units hold the Revisions the ChangeOrder carries, which its Tags mark when it is created. Given InScopeSpaceIDs, they are the Spaces the Links of its UpdateType from those Spaces point into -- for UpgradeUnit, a Space's UpstreamSpaceID as well -- other than Spaces in the list that themselves take from another Space; the list may name its Origins, and need not. Given no list, the Origin is the Space the ChangeOrder is created in. Fixed at creation. Empty for an Invoke ChangeOrder. */
+  OriginSpaceIDs?: Uuid[];
   /** Parameters supplies values for the declared Parameters of a parameterized Invocation, keyed by parameter name, validated against the declaration the way ParameterizedInvocations are on a direct call. One set for the whole ChangeOrder, not one per Space. Immutable. */
   Parameters?: {
     [key: string]: any;
   };
   /** Permissions to access this change order. */
   Permissions?: Permissions;
-  /** How the ChangeOrder marks the Units its change does not change, and the default PriorRevisions for its promotions. Include (the default), Skip, Error and Defer mark such a Unit at the Revision its followers have taken, or at its LastReleasedRevisionNum when that is later, or at its head if it has neither, so promoting the change does not move it; a promotion then merges a changed Unit's Revisions from before the change (Include), passes over them for good (Skip), refuses (Error), or takes only the change and leaves them pending, to be taken or skipped later (Defer). All marks every such Unit at its head, so promoting the change brings every Unit up to the Space it takes from. Immutable: the ChangeOrder's own Space is marked when it is created. */
+  /** How the ChangeOrder marks the Units its change does not change, and the default PriorRevisions for its promotions. Include (the default), Skip, Error and Defer mark such a Unit at the Revision its followers have taken, or at its LastReleasedRevisionNum when that is later, or at its head if it has neither, so promoting the change does not move it; a promotion then merges a changed Unit's Revisions from before the change (Include), passes over them for good (Skip), refuses (Error), or takes only the change and leaves them pending, to be taken or skipped later (Defer). All marks every such Unit at its head, so promoting the change brings every Unit up to the Space it takes from. Immutable: the ChangeOrder's Origins are marked when it is created. */
   PriorRevisions?: "Include" | "Skip" | "Error" | "All" | "Defer";
   /** PromotionFailures records each promotion that did not complete: who ran it, when, into which Stage, and each Space it failed or was blocked in, with the Space's error or reason and the error of each Unit and Link whose write failed. The most recent entries are kept. Set by the server. (readonly) */
   PromotionFailures?: ChangeOrderPromotionFailure[];
@@ -27614,15 +27638,15 @@ export type ChangeOrderRead = {
   ReleasedSpaceIDs?: Uuid[];
   /** Releases names, for each Space in ReleasedSpaceIDs, the earliest published Release of the Space that carries the change, which is the Release the gates read. A Space whose Releases no longer carry the change, such as one whose Release was withdrawn, has no entry. Derived when the ChangeOrder is read. */
   Releases?: ChangeOrderRelease[];
-  /** ResolvedSpaceIDs is where the ChangeOrder has been fully propagated to: the Spaces in scope whose Links of its UpdateType have all merged it, plus the Space it resides in. For an Invoke ChangeOrder it is the Spaces in scope where every Unit WhereUnit selects carries the end Tag, and its own Space counts only if it is one of them. Derived when the ChangeOrder is read. */
+  /** ResolvedSpaceIDs is where the ChangeOrder has been fully propagated to: the Spaces in scope whose Links of its UpdateType have all merged it, plus, for UpgradeUnit and MergeUnits, its Origins (OriginSpaceIDs). For an Invoke ChangeOrder it is the Spaces in scope where every Unit WhereUnit selects carries the end Tag. Derived when the ChangeOrder is read. */
   ResolvedSpaceIDs?: Uuid[];
   /** RestoreTagID is the Tag marking the Revisions that undid the ChangeOrder. The first restore mints it; every restore after that marks with the same Tag. Empty until something has been restored. */
   RestoreTagID?: string;
   /** RestoredSpaceIDs is where the ChangeOrder has been undone: the Spaces whose Units all carry the restore Tag. Derived when the ChangeOrder is read. */
   RestoredSpaceIDs?: Uuid[];
-  /** ReviewRequests records whose review the change is waiting for: for each, the stage whose Spaces are to be reviewed (empty for the change order's own Space), the User, and when and by whom the review was requested. A request is not cleared when the review is given; whether a reviewer has reviewed is read from their Attestations. A merge patch replaces the list whole. At most 256. */
+  /** ReviewRequests records whose review the change is waiting for: for each, the stage whose Spaces are to be reviewed (empty for the change order's Origins), the User, and when and by whom the review was requested. A request is not cleared when the review is given; whether a reviewer has reviewed is read from their Attestations. A merge patch replaces the list whole. At most 256. */
   ReviewRequests?: ChangeOrderReviewRequestRead[];
-  /** SkippedUnits names the Units of the ChangeOrder's Space that it carries no Revisions of, mapped to the reason as a code: NotFollowed (nothing follows the Unit by Links of the change order's UpdateType, and it was never cloned), FollowedByOtherLinks (it is followed downstream, but not by Links of that UpdateType), NotMarked (the end Tag marks no Revision of it), NoStartRevision (a Link to it has never merged or resolved, and it predates empty start Revisions), AlreadyTaken (the Spaces in scope have already taken it as far as the end, so it is marked, carrying no Revisions), or TakenPastEnd (the Spaces in scope have taken it past the end, so it is not marked). Written when the scope is derived. */
+  /** SkippedUnits names the Units of the ChangeOrder's Origins that it carries no Revisions of, mapped to the reason as a code: NotFollowed (nothing follows the Unit by Links of the change order's UpdateType, and it was never cloned), FollowedByOtherLinks (it is followed downstream, but not by Links of that UpdateType), NotMarked (the end Tag marks no Revision of it), NoStartRevision (a Link to it has never merged or resolved, and it predates empty start Revisions), AlreadyTaken (a Space in scope has already taken it as far as the end, so it is marked, carrying no Revisions; DestinationStarts names any that have not), or TakenPastEnd (a Space in scope has taken it past the end, so it is not marked). Written when the scope is derived. */
   SkippedUnits?: {
     [key: string]: string;
   };
@@ -27636,7 +27660,7 @@ export type ChangeOrderRead = {
   SpaceSlug?: string;
   /** Stage is the stage of ChangeWorkflow the change order has reached, or Completed once the last stage satisfies Final. Set by the server. (readonly) */
   Stage?: string;
-  /** Where the ChangeOrder starts on each Unit of its Space, as a revision selector -- Tag:, ChangeSet:, ChangeOrder:, Release: or Revision:, optionally with Before:, but not a number, since each Unit numbers its own Revisions -- resolved on each Unit it names a Revision of. Before:ChangeOrder:<id> reissues a ChangeOrder that stopped partway together with its fix: targets that took it take only what is new, and the rest take both. Targets behind the start are handled as PriorRevisions says when the ChangeOrder is promoted, and targets past it take what of the range they have not merged. Read only at creation and not stored; the start Tag records where each Unit's interval begins. Without it, each Unit starts at the latest Revision the targets have taken, so the ChangeOrder is the change none of them has. */
+  /** Where the ChangeOrder starts on each Unit of its Origins, as a revision selector -- Tag:, ChangeSet:, ChangeOrder:, Release: or Revision:, optionally with Before:, but not a number, since each Unit numbers its own Revisions -- resolved on each Unit it names a Revision of. Before:ChangeOrder:<id> reissues a ChangeOrder that stopped partway together with its fix: destinations that took it take only what is new, and the rest take both. Destinations behind the start are handled as PriorRevisions says when the ChangeOrder is promoted, and destinations past it take what of the range they have not merged. Read only at creation and not stored; the start Tag records where each Unit's interval begins. Without it, each Unit starts at the latest Revision the destinations have taken, so the ChangeOrder is the change none of them has. */
   StartRevision?: string;
   /** StartTagID is the identifier of the set of Revisions immediately before the ChangeOrder, making it the half-open interval (start, end]. */
   StartTagID?: string;
@@ -27644,7 +27668,7 @@ export type ChangeOrderRead = {
   State?: string;
   /** UnitFilterID references a Filter (with From=Unit) narrowing the same selection as WhereUnit, conjoined with it. Refused on the other UpdateTypes. Immutable. */
   UnitFilterID?: string;
-  /** UpdateType is how this ChangeOrder propagates. UpgradeUnit, the clone lineage, is the default, and MergeUnits is the other Link type it follows; both take the change from Revisions the source Unit already has. Invoke is the third: the change is one Invocation run in each Space in scope, and the ChangeOrder is created before any of it has happened. Insert, Upsert, and TransformPaths carry a change to Units outside the ChangeOrder's scope into the Spaces in scope: every Space in scope resolves its Links of that type to those Units at the Revision each was at when the ChangeOrder was created. Those Links must not be AutoUpdate, and InScopeSpaceIDs, or a selection that fills it in, is required. */
+  /** UpdateType is how this ChangeOrder propagates. UpgradeUnit, the clone lineage, is the default, and MergeUnits is the other Link type it follows; both take the change from Revisions the Units of its Origins (OriginSpaceIDs) already have. Invoke is the third: the change is one Invocation run in each Space in scope, and the ChangeOrder is created before any of it has happened. Insert, Upsert, and TransformPaths carry a change to Units of its Origins into the Spaces in scope: every Space in scope resolves its Links of that type to those Units at the Revision each was at when the ChangeOrder was created. Those Links must not be AutoUpdate, and InScopeSpaceIDs, or a selection that fills it in, is required. */
   UpdateType?: string;
   /** The timestamp when the entity was last updated in "2023-01-01T12:00:00Z" format. */
   UpdatedAt?: string;
@@ -29789,6 +29813,8 @@ export type PromoteGateResult = {
   Satisfied?: boolean;
   SpaceID?: string;
   SpaceSlug?: string;
+  /** The Space as a Variant: <component>/<variant>, or without the Component when the Space is not a Variant of one, or the Space's slug when it has no Variant label. */
+  Variant?: string;
 };
 export type PromoteLinkResult = {
   /** Create, Unchanged, Skip, or Orphaned. */
@@ -29809,10 +29835,10 @@ export type PromoteLinkResult = {
 export type MergeAlreadyHere = {
   /** The downstream Unit's RevisionNum that made the same change. */
   DownstreamRevisionNum?: number;
-  /** The source Unit of a Resolve, or the ChangeOrder. */
+  /** The source Unit of a Resolve, the ChangeOrder or, for a Merge, the downstream Unit. */
   EntityID?: string;
-  /** How the change was made in both: Resolve, by resolving the same source Unit at the same or a later Revision; or ChangeOrder, by the same Invoke ChangeOrder. */
-  Kind?: "Resolve" | "ChangeOrder";
+  /** How the change was made in both: Resolve, by resolving the same source Unit at the same or a later Revision; ChangeOrder, by the same Invoke ChangeOrder; or Merge, in the downstream Unit, which the upstream Revision was merged from. */
+  Kind?: "Resolve" | "ChangeOrder" | "Merge";
   /** The upstream RevisionNum passed over. */
   RevisionNum?: number;
   /** For a Resolve, the source Unit's RevisionNum the upstream Revision's resolve read. */
@@ -29835,7 +29861,7 @@ export type MergeOverlap = {
   RevisionNum?: number;
 };
 export type MergeSelection = {
-  /** Pending upstream Revisions passed over because the downstream Unit already made the same change itself: by its own resolve of the same source, under the same Invoke ChangeOrder, or by merging it from elsewhere. Each is marked merged on the Link. One is passed over only when doing so leaves no older value on top: the downstream's copy wrote every path the Revision did, nothing merged before it writes those paths, and nothing from before it upstream reached the downstream after its copy. */
+  /** Pending upstream Revisions passed over because the downstream Unit already made the same change itself: by its own resolve of the same source, under the same Invoke ChangeOrder, by merging it from elsewhere, or because the Revision was merged from the downstream Unit in the first place. Each is marked merged on the Link. One is passed over only when doing so leaves no older value on top: the downstream's copy wrote every path the Revision did, nothing merged before it writes those paths, and nothing from before it upstream reached the downstream after its copy. */
   AlreadyHere?: MergeAlreadyHere[];
   /** The Revisions named, or in a ChangeOrder's range, that the Link declined, with the reason each was skipped. A declined skip holds: no merge takes the Revision until its skip is made an ordinary one (decline_skips=false) or removed (unskip_revisions). */
   DeclinedHeld?: MergeSkipOverridden[];
@@ -29884,7 +29910,7 @@ export type PromoteSpaceResult = {
   Message?: string;
   /** A dry run previewed this Space against its upstream as it is now, although the same request promotes that upstream first. */
   PreviewedAgainstCurrentUpstream?: boolean;
-  /** Why the Space was Skipped or Blocked, as a code: ChangeOrderSpace, NotInScope, UpstreamPromotedFirst, or UpstreamFailed. */
+  /** Why the Space was Skipped or Blocked, as a code: Origin, NotInScope, UpstreamPromotedFirst, or UpstreamFailed. */
   Reason?: string;
   SpaceID?: string;
   SpaceSlug?: string;
@@ -29900,7 +29926,7 @@ export type PromoteStageResult = {
   Forced?: boolean;
   Gates?: PromoteGateResult[];
   Name?: string;
-  /** The Stage whose Spaces the gates are evaluated over. Empty for the first Stage, whose gates are evaluated over the change order's own Space. */
+  /** The Stage whose Spaces the gates are evaluated over. Empty for the first Stage, whose gates are evaluated over the change order's Origins. */
   PreviousStage?: string;
 };
 export type PromoteResult = {
@@ -32167,7 +32193,7 @@ export type UnitTagResponse = {
   Message?: string;
 };
 export type UnitTagRequest = {
-  /** Narrow the Units to those in this ChangeOrder's Space and the Spaces it is headed for, or with TargetStage, the Spaces of that Stage of its ChangeWorkflow. */
+  /** Narrow the Units to those in this ChangeOrder's Origins and the Spaces it is headed for, or with TargetStage, the Spaces of that Stage of its ChangeWorkflow. */
   ChangeOrderID?: string;
   /** Move the Tag from the Revision it marks on each Unit to the one Revision names, refusing a Unit it marks no Revision of. Tags owned by a ChangeSet, ChangeOrder or Release cannot be added or removed; a ChangeOrder's release Tag can be moved, to a Revision at or after the one its end Tag marks and the Unit's LastReleasedRevisionNum, with no ValidationErrors, while no Release in the Space has been published at it. */
   Move?: boolean;
