@@ -7,6 +7,26 @@ version; `X.Y` names the ConfigHub API the packages were generated against (see 
 GitHub release's notes. An "API spec" entry is a re-pin to a new ConfigHub release and
 lists what the generated surface gained or lost.
 
+## 0.11.26 — 2026-12-03
+
+### Changes
+
+- `@confighub/api`, `@confighub/rtk-query`: the reviews that wait for the caller, longest wait first. New operation: `listInboxItems`. New types: `InboxResponse`, `InboxItem`, `InboxSpace` and `InboxSubject`.
+
+### API
+
+Compared with ConfigHub `v0.11.25`:
+
+#### Added (7)
+
+- path `/me/inbox_item`
+- field `UploadSpaceResult.ChangeSetOpenReason`
+- field `UploadSpaceResult.ChangeSetUnsettled`
+- schema `InboxItem`
+- schema `InboxResponse`
+- schema `InboxSpace`
+- schema `InboxSubject`
+
 ## 0.11.25 — 2026-12-02
 
 ### Changes

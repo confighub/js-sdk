@@ -26,6 +26,7 @@ export const addTagTypes = [
   "Link",
   "UserInfo",
   "BrowserSession",
+  "InboxItem",
   "OAuthClient",
   "Organization",
   "OrganizationMember",
@@ -1692,6 +1693,13 @@ const injectedRtkApi = api
       >({
         query: () => ({ url: `/me/browser-session`, method: "POST" }),
         invalidatesTags: ["BrowserSession"],
+      }),
+      listInboxItems: build.query<
+        ListInboxItemsApiResponse,
+        ListInboxItemsApiArg
+      >({
+        query: () => ({ url: `/me/inbox_item` }),
+        providesTags: ["InboxItem"],
       }),
       listOAuthClients: build.query<
         ListOAuthClientsApiResponse,
@@ -13362,7 +13370,7 @@ export type BulkCreateLinksApiArg = {
     
     If both 'filter' and 'where' parameters are specified, they are combined with AND logic. */
   filter?: string;
-  /** Swap the FromUnit and ToUnit directions of the copied links (for cross-space link reversal) */
+  /** Swap the FromUnit and ToUnit directions of the copied links (for cross-space link reversal). Not accepted with to_downstream_where. */
   reverse?: boolean;
   /** The specified string is an expression for the purpose of filtering
     the list of Links returned. The expression syntax was inspired by SQL.
@@ -13440,7 +13448,7 @@ export type BulkCreateLinksApiArg = {
     
     Supported attributes for filtering on Link: Annotations, AutoUpdate, BackingUnitID, Bindings, Clearance, CreatedAt, DeleteGates, DisplayName, DownstreamLastMergedRevisionNum, DownstreamPaths, DownstreamSetters, FromUnitID, Guards, Hash, HiddenReason, Labels, LinkID, ManualBindings, MergeEnableSubtraction, OrganizationID, Permissions, Protect, Slug, SpaceID, Squash, Stale, ToSpaceID, ToUnitID, TransformInvocationID, UpdateType, UpdatedAt, UpstreamGetters, UpstreamLastMergedRevisionNum, UpstreamLinkID, UpstreamMergedAbove, UpstreamPaths, UpstreamSkipped, UpstreamSpaceID.
     
-    Where expression to find downstream UpgradeUnit link from each source link's ToUnit. Exactly one match required. If omitted, ToUnitID/ToSpaceID are unchanged.
+    Where expression to find downstream UpgradeUnit link from each source link's ToUnit. Exactly one match required. If omitted, ToUnitID/ToSpaceID are unchanged. Only accepted with from_downstream_where.
     
     The whole string must be query-encoded. */
   toDownstreamWhere?: string;
@@ -13707,6 +13715,9 @@ export type GetMeApiArg = void;
 export type CreateBrowserSessionApiResponse =
   /** status 200 OK */ BrowserSessionResponse;
 export type CreateBrowserSessionApiArg = void;
+export type ListInboxItemsApiResponse =
+  /** status 200 The items that wait for the caller's review. */ InboxResponse;
+export type ListInboxItemsApiArg = void;
 export type ListOAuthClientsApiResponse =
   /** status 200 OK */ OAuthClientRead[];
 export type ListOAuthClientsApiArg = void;
@@ -28915,7 +28926,7 @@ export type MutationConflict = {
   Reason?: string;
   /** Resource the mutation applied to */
   Resource?: ResourceInfo;
-  /** The dropped source-side mutation */
+  /** The dropped source-side mutation. Its Index is the MutationNum of the Mutation that made the change: of the unit UnitID names, or of this unit when UnitID is not set; 0 when unknown */
   Source?: MutationInfo;
   /** The target-side mutation that caused the drop, when applicable (Subtracted, DeleteShadowed) */
   Target?: MutationInfo;
@@ -29673,6 +29684,56 @@ export type BrowserSessionResponse = {
   ExpiresIn?: number;
   Ticket?: string;
   URL?: string;
+};
+export type InboxSpace = {
+  /** Slug is the Space's slug. */
+  Slug?: string;
+  /** SpaceID is the Space's ID. */
+  SpaceID?: string;
+};
+export type InboxItem = {
+  /** InboxItemID is a stable ID: the same subject gives the same ID for the same caller on every read. It is derived, not stored. */
+  InboxItemID?: string;
+  /** Prerequisite is the Name of the AttestationPrerequisite that waits. It is empty for ReviewRequests, and when that name is not one token, as for Stage. */
+  Prerequisite?: string;
+  /** Reason is why the item is in the inbox: ReviewWaiting, a review that waits for the caller. */
+  Reason?: string;
+  /** RequestedAt is when the review was asked for, when someone did. */
+  RequestedAt?: string;
+  /** RequestedByUserID is the person who asked for the review, when someone did. */
+  RequestedByUserID?: string;
+  /** SpaceCount is every waiting Space, so a hidden one is counted, not named. */
+  SpaceCount?: number;
+  /** Spaces are the waiting Spaces, only the Spaces the caller may view. */
+  Spaces?: InboxSpace[] | null;
+  /** Stage is the Stage whose Prerequisites or ReleasePrerequisites wait, or the last Stage when Final of a ChangeOrder waits. It is empty otherwise, and when the Stage's name is not one token (a letter or a digit, then letters, digits, '.', '_' and '-', at most 63 characters), since whoever edits the ChangeWorkflow writes it. */
+  Stage?: string;
+  SubjectID?: string;
+  SubjectSlug?: string;
+  SubjectSpaceID?: string;
+  SubjectSpaceSlug?: string;
+  /** SubjectType is ChangeOrder or ChangeSet. */
+  SubjectType?: string;
+  /** WaitingSince is when the item began to wait for the caller. */
+  WaitingSince?: string;
+  /** WaitsOn names the field that holds the review that waits: Prerequisites or ReleasePrerequisites of the Stage that Stage names, Final of the ChangeWorkflow, or ReviewRequests of the subject when no prerequisite asks for the caller's review but a request does. */
+  WaitsOn?: string;
+};
+export type InboxSubject = {
+  /** SubjectID is the ID of the ChangeOrder or ChangeSet. */
+  SubjectID?: string;
+  /** SubjectType is ChangeOrder or ChangeSet. */
+  SubjectType?: string;
+};
+export type InboxResponse = {
+  /** Cut is true when the list may be incomplete: more than 200 items wait, or more subjects can name the caller than the server checks in one read, so a review that waits may be missing. It does not count a ChangeOrder that has not changed for 30 days and is Completed or has no Stages, which the server does not examine. */
+  Cut?: boolean;
+  /** Items are the waiting items, the longest wait first, at most 200. */
+  Items?: InboxItem[] | null;
+  /** NotEvaluated are the subjects the server did not check, so the list may miss them. */
+  NotEvaluated?: InboxSubject[] | null;
+  /** ServiceAccount is true when the caller is a ServiceAccount: the items are its own reviews, not a person's. */
+  ServiceAccount?: boolean;
 };
 export type OAuthClient = {
   /** Allow members of any organization to use the app (each gets their own org's session) instead of only the owning org. Permitted only for trusted organizations. */
@@ -32322,8 +32383,12 @@ export type UploadSpaceResult = {
   Action?: string;
   /** The ChangeSet the writes were recorded in. Absent on a dry run. */
   ChangeSetID?: string;
-  /** The upload left the ChangeSet open, with the Units it wrote in it, because a ChangeWorkflow governs it: closing it is gated on the workflow's Final prerequisites. */
+  /** The upload left the ChangeSet open, with the Units it wrote in it; ChangeSetOpenReason says why. */
   ChangeSetOpen?: boolean;
+  /** Why the upload left the ChangeSet open: Governed, because a ChangeWorkflow governs it and closing it is gated on the workflow's Final prerequisites; or Unsettled, because the Triggers and Link resolves that follow the upload's writes had not finished when the upload's wait for them ended, and what they write belongs in the ChangeSet. ChangeSetUnsettled names those Units. */
+  ChangeSetOpenReason?: string;
+  /** Each Unit whose Triggers or Link resolves had not finished, and why, when the ChangeSet was left open because of them. */
+  ChangeSetUnsettled?: string[];
   /** Resources this upload writes that other Units deployed to the same Target also define: the Space's other Units, and when the Space has a Target, Units elsewhere on that Target. */
   Duplicates?: UploadDuplicate[];
   Links?: UploadLinkResult[];
@@ -32590,6 +32655,8 @@ export const {
   useGetMeQuery,
   useLazyGetMeQuery,
   useCreateBrowserSessionMutation,
+  useListInboxItemsQuery,
+  useLazyListInboxItemsQuery,
   useListOAuthClientsQuery,
   useLazyListOAuthClientsQuery,
   useCreateOAuthClientMutation,

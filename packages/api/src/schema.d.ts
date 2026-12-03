@@ -1117,6 +1117,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/inbox_item": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the items that wait for the caller's review
+         * @description Lists the ChangeOrders and ChangeSets whose prerequisites or review requests wait for the caller's review, in the Organization of the caller's token, the longest wait first. An item is listed only when the caller may use its subject, and names only the Spaces the caller may view. At most 200 items; Cut says when the list may be incomplete. A ChangeOrder that has not changed for 30 days is examined only while it has Stages and is not Completed, so a review of an older one that is Completed, or has no Stages, is not listed, and Cut does not say so.
+         */
+        get: operations["ListInboxItems"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/oauth_client": {
         parameters: {
             query?: never;
@@ -7233,6 +7253,92 @@ export interface components {
         GuardStamp: {
             [key: string]: string;
         };
+        /** @description One ChangeOrder or ChangeSet that waits for the caller's review. */
+        InboxItem: {
+            /**
+             * Format: uuid
+             * @description InboxItemID is a stable ID: the same subject gives the same ID for the same caller on every read. It is derived, not stored.
+             * @example 248df4b7-aa70-47b8-a036-33ac447e668d
+             */
+            InboxItemID?: string;
+            /** @description Prerequisite is the Name of the AttestationPrerequisite that waits. It is empty for ReviewRequests, and when that name is not one token, as for Stage. */
+            Prerequisite?: string;
+            /** @description Reason is why the item is in the inbox: ReviewWaiting, a review that waits for the caller. */
+            Reason?: string;
+            /**
+             * Format: date-time
+             * @description RequestedAt is when the review was asked for, when someone did.
+             * @example 2006-01-02T15:04:05Z07:00
+             */
+            RequestedAt?: string;
+            /**
+             * Format: uuid
+             * @description RequestedByUserID is the person who asked for the review, when someone did.
+             * @example 248df4b7-aa70-47b8-a036-33ac447e668d
+             */
+            RequestedByUserID?: string;
+            /** @description SpaceCount is every waiting Space, so a hidden one is counted, not named. */
+            SpaceCount?: number;
+            /** @description Spaces are the waiting Spaces, only the Spaces the caller may view. */
+            Spaces?: components["schemas"]["InboxSpace"][] | null;
+            /** @description Stage is the Stage whose Prerequisites or ReleasePrerequisites wait, or the last Stage when Final of a ChangeOrder waits. It is empty otherwise, and when the Stage's name is not one token (a letter or a digit, then letters, digits, '.', '_' and '-', at most 63 characters), since whoever edits the ChangeWorkflow writes it. */
+            Stage?: string;
+            /**
+             * Format: uuid
+             * @example 248df4b7-aa70-47b8-a036-33ac447e668d
+             */
+            SubjectID?: string;
+            SubjectSlug?: string;
+            /**
+             * Format: uuid
+             * @example 248df4b7-aa70-47b8-a036-33ac447e668d
+             */
+            SubjectSpaceID?: string;
+            SubjectSpaceSlug?: string;
+            /** @description SubjectType is ChangeOrder or ChangeSet. */
+            SubjectType?: string;
+            /**
+             * Format: date-time
+             * @description WaitingSince is when the item began to wait for the caller.
+             * @example 2006-01-02T15:04:05Z07:00
+             */
+            WaitingSince?: string;
+            /** @description WaitsOn names the field that holds the review that waits: Prerequisites or ReleasePrerequisites of the Stage that Stage names, Final of the ChangeWorkflow, or ReviewRequests of the subject when no prerequisite asks for the caller's review but a request does. */
+            WaitsOn?: string;
+        };
+        /** @description The items that wait for the caller's review. */
+        InboxResponse: {
+            /** @description Cut is true when the list may be incomplete: more than 200 items wait, or more subjects can name the caller than the server checks in one read, so a review that waits may be missing. It does not count a ChangeOrder that has not changed for 30 days and is Completed or has no Stages, which the server does not examine. */
+            Cut?: boolean;
+            /** @description Items are the waiting items, the longest wait first, at most 200. */
+            Items?: components["schemas"]["InboxItem"][] | null;
+            /** @description NotEvaluated are the subjects the server did not check, so the list may miss them. */
+            NotEvaluated?: components["schemas"]["InboxSubject"][] | null;
+            /** @description ServiceAccount is true when the caller is a ServiceAccount: the items are its own reviews, not a person's. */
+            ServiceAccount?: boolean;
+        };
+        /** @description One Space an inbox item waits in, which the caller may view. */
+        InboxSpace: {
+            /** @description Slug is the Space's slug. */
+            Slug?: string;
+            /**
+             * Format: uuid
+             * @description SpaceID is the Space's ID.
+             * @example 248df4b7-aa70-47b8-a036-33ac447e668d
+             */
+            SpaceID?: string;
+        };
+        /** @description A ChangeOrder or ChangeSet, by type and ID. */
+        InboxSubject: {
+            /**
+             * Format: uuid
+             * @description SubjectID is the ID of the ChangeOrder or ChangeSet.
+             * @example 248df4b7-aa70-47b8-a036-33ac447e668d
+             */
+            SubjectID?: string;
+            /** @description SubjectType is ChangeOrder or ChangeSet. */
+            SubjectType?: string;
+        };
         /** @description Defines a stored, reusable call to one or more functions, executed in the order they are listed. */
         Invocation: {
             /** @description An optional map of Annotation key/value pairs for tools to attach information to entities. */
@@ -7795,7 +7901,7 @@ export interface components {
             Reason?: string;
             /** @description Resource the mutation applied to */
             Resource?: components["schemas"]["ResourceInfo"];
-            /** @description The dropped source-side mutation */
+            /** @description The dropped source-side mutation. Its Index is the MutationNum of the Mutation that made the change: of the unit UnitID names, or of this unit when UnitID is not set; 0 when unknown */
             Source?: components["schemas"]["MutationInfo"];
             /** @description The target-side mutation that caused the drop, when applicable (Subtracted, DeleteShadowed) */
             Target?: components["schemas"]["MutationInfo"];
@@ -10336,8 +10442,12 @@ export interface components {
              * @example 248df4b7-aa70-47b8-a036-33ac447e668d
              */
             ChangeSetID?: string;
-            /** @description The upload left the ChangeSet open, with the Units it wrote in it, because a ChangeWorkflow governs it: closing it is gated on the workflow's Final prerequisites. */
+            /** @description The upload left the ChangeSet open, with the Units it wrote in it; ChangeSetOpenReason says why. */
             ChangeSetOpen?: boolean;
+            /** @description Why the upload left the ChangeSet open: Governed, because a ChangeWorkflow governs it and closing it is gated on the workflow's Final prerequisites; or Unsettled, because the Triggers and Link resolves that follow the upload's writes had not finished when the upload's wait for them ended, and what they write belongs in the ChangeSet. ChangeSetUnsettled names those Units. */
+            ChangeSetOpenReason?: string;
+            /** @description Each Unit whose Triggers or Link resolves had not finished, and why, when the ChangeSet was left open because of them. */
+            ChangeSetUnsettled?: string[];
             /** @description Resources this upload writes that other Units deployed to the same Target also define: the Space's other Units, and when the Space has a Target, Units elsewhere on that Target. */
             Duplicates?: components["schemas"]["UploadDuplicate"][];
             Links?: components["schemas"]["UploadLinkResult"][];
@@ -27310,7 +27420,7 @@ export interface operations {
                  *     If both 'filter' and 'where' parameters are specified, they are combined with AND logic.
                  */
                 filter?: string;
-                /** @description Swap the FromUnit and ToUnit directions of the copied links (for cross-space link reversal) */
+                /** @description Swap the FromUnit and ToUnit directions of the copied links (for cross-space link reversal). Not accepted with to_downstream_where. */
                 reverse?: boolean;
                 /**
                  * @description The specified string is an expression for the purpose of filtering
@@ -27391,7 +27501,7 @@ export interface operations {
                  *
                  *     Supported attributes for filtering on Link: Annotations, AutoUpdate, BackingUnitID, Bindings, Clearance, CreatedAt, DeleteGates, DisplayName, DownstreamLastMergedRevisionNum, DownstreamPaths, DownstreamSetters, FromUnitID, Guards, Hash, HiddenReason, Labels, LinkID, ManualBindings, MergeEnableSubtraction, OrganizationID, Permissions, Protect, Slug, SpaceID, Squash, Stale, ToSpaceID, ToUnitID, TransformInvocationID, UpdateType, UpdatedAt, UpstreamGetters, UpstreamLastMergedRevisionNum, UpstreamLinkID, UpstreamMergedAbove, UpstreamPaths, UpstreamSkipped, UpstreamSpaceID.
                  *
-                 *     Where expression to find downstream UpgradeUnit link from each source link's ToUnit. Exactly one match required. If omitted, ToUnitID/ToSpaceID are unchanged.
+                 *     Where expression to find downstream UpgradeUnit link from each source link's ToUnit. Exactly one match required. If omitted, ToUnitID/ToSpaceID are unchanged. Only accepted with from_downstream_where.
                  *
                  *     The whole string must be query-encoded.
                  */
@@ -28590,6 +28700,98 @@ export interface operations {
                 };
             };
             /** @description Something BrowserSession waited on did not answer in time, such as a function run on a Channel. */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StandardErrorResponse"];
+                };
+            };
+            /** @description Unexpected error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StandardErrorResponse"];
+                };
+            };
+        };
+    };
+    ListInboxItems: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The items that wait for the caller's review. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InboxResponse"];
+                };
+            };
+            /** @description InboxItem request is invalid (Bad Request). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StandardErrorResponse"];
+                };
+            };
+            /** @description Unauthorized access. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StandardErrorResponse"];
+                };
+            };
+            /** @description Forbidden access. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StandardErrorResponse"];
+                };
+            };
+            /** @description InboxItem not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StandardErrorResponse"];
+                };
+            };
+            /** @description Something went wrong while processing InboxItem. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StandardErrorResponse"];
+                };
+            };
+            /** @description Something InboxItem needs is not available now, such as a client holding a Channel a function runs on. Retry later. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StandardErrorResponse"];
+                };
+            };
+            /** @description Something InboxItem waited on did not answer in time, such as a function run on a Channel. */
             504: {
                 headers: {
                     [name: string]: unknown;
