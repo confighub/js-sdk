@@ -4048,7 +4048,7 @@ export interface paths {
         };
         /**
          * Get the difference between two Revisions of many Units across spaces
-         * @description Returns, for every Unit the where clause selects, across every Space in the organization, what changed in its configuration between the Revision from names and the Revision to names, path by path with the values on both sides. This is the bulk counterpart of the single-Unit diff subresource. from and to must each pick out a Revision in every Unit: HeadRevisionNum, LastReleasedRevisionNum, Tag:<id>, ChangeSet:<id>, ChangeOrder:<id> or Release:<id>, optionally prefixed with Before:. A Unit with no Revision a side names is absent on that side, and its diff runs against nothing. Scope it to one Space with a where clause.
+         * @description Returns, for every Unit the where clause selects, across every Space in the organization, what changed in its configuration between the Revision from names and the Revision to names, path by path with the values on both sides. This is the bulk counterpart of the single-Unit diff subresource. from and to must each pick out a Revision in every Unit: HeadRevisionNum, LastReleasedRevisionNum, Tag:<id>, ChangeSet:<id>, ChangeOrder:<id> or Release:<id>, optionally prefixed with Before:. A Unit with no Revision a side names is absent on that side, and its diff runs against nothing. Scope it to one Space with a where clause. An archived Unit, which include_hidden=Archived adds, has no head: HeadRevisionNum names nothing in it, so the diff from a Tag or Release that marks it shows its resources removed.
          */
         get: operations["SearchUnitDiff"];
         put?: never;
@@ -5824,7 +5824,7 @@ export interface components {
                 [key: string]: components["schemas"]["CommandSignature"];
             };
             /**
-             * @description Claimed while a client holds the lease, Unclaimed otherwise.
+             * @description Claimed while a client holds the lease and polls; Lapsed when the client that claimed it stopped polling for ClaimTTLSeconds without releasing it, as a client that died does; Unclaimed otherwise. Derived from the lease when the Channel is read.
              * @enum {string}
              */
             readonly Condition?: ChannelCondition;
@@ -8310,7 +8310,7 @@ export interface components {
             Forced?: boolean;
             Gates?: components["schemas"]["PromoteGateResult"][];
             Name?: string;
-            /** @description The Stage whose Spaces the gates are evaluated over. Empty for the first Stage, whose gates are evaluated over the change order's Origins. */
+            /** @description The Stage whose Spaces the gates are evaluated over: the nearest Stage before it that selects a Space the change order is headed for. Empty when there is none, as for the first Stage, and the gates are evaluated over the change order's Origins. */
             PreviousStage?: string;
         };
         PromoteUnitResult: {
@@ -19799,7 +19799,7 @@ export interface operations {
                  *
                  *     Field names are case-sensitive and PascalCase, as in the JSON encoding. Sort direction defaults to ASC when the 'DIRECTION:' prefix is omitted.
                  *
-                 *     Supported attributes for ordering Channel: BackingUnitID, ChannelID, Condition, CreatedAt, DisplayName, EventPosition, HiddenReason, IPAddress, LastMessage, LastSeenAt, OrganizationID, Slug, SpaceID, UpdatedAt, UpstreamChannelID.
+                 *     Supported attributes for ordering Channel: BackingUnitID, ChannelID, CreatedAt, DisplayName, EventPosition, HiddenReason, IPAddress, LastMessage, LastSeenAt, OrganizationID, Slug, SpaceID, UpdatedAt, UpstreamChannelID.
                  *
                  *     Example: 'DESC:CreatedAt' or 'DisplayName,DESC:CreatedAt'.
                  *
@@ -40503,7 +40503,7 @@ export interface operations {
                  *
                  *     Field names are case-sensitive and PascalCase, as in the JSON encoding. Sort direction defaults to ASC when the 'DIRECTION:' prefix is omitted.
                  *
-                 *     Supported attributes for ordering Channel: BackingUnitID, ChannelID, Condition, CreatedAt, DisplayName, EventPosition, HiddenReason, IPAddress, LastMessage, LastSeenAt, OrganizationID, Slug, SpaceID, UpdatedAt, UpstreamChannelID.
+                 *     Supported attributes for ordering Channel: BackingUnitID, ChannelID, CreatedAt, DisplayName, EventPosition, HiddenReason, IPAddress, LastMessage, LastSeenAt, OrganizationID, Slug, SpaceID, UpdatedAt, UpstreamChannelID.
                  *
                  *     Example: 'DESC:CreatedAt' or 'DisplayName,DESC:CreatedAt'.
                  *
@@ -52210,6 +52210,8 @@ export interface operations {
                 upgrade?: boolean;
                 /** @description Restore revision source. Supports: Named revisions ('HeadRevisionNum', 'LastReleasedRevisionNum'), direct revision number (e.g., '42'), or entity references ('Tag:uuid', 'ChangeSet:uuid', 'ChangeOrder:uuid', 'Revision:uuid'). Can be prefixed with 'Before:' to select the revision immediately before the specified one (e.g., 'Before:LastReleasedRevisionNum', 'Before:42'). When using Tag or ChangeSet references, the latest revision associated with that entity is selected. 'ChangeOrder:uuid' selects the revision the change order ended at on this Unit and 'Before:ChangeOrder:uuid' the one before it began, which is what undoes a promotion however many revisions it made. */
                 restore?: string;
+                /** @description Replace the Unit's configuration with nothing, recording the change as any edit is recorded. A Release that bundles the emptied Unit removes what earlier Releases deployed of it, which a DestroyGate on the Unit refuses, and takes off the Released DeleteGate, so that the Unit can then be deleted or archived. Cannot be combined with restore, revision_id, upgrade, resolve, merge_source, or merge_external_source. */
+                empty?: boolean;
                 /** @description Resolve Links from this (downstream) Unit to another (upstream) Unit, propagating what each Link's UpdateType says to propagate. Expects Link:*, Link:<uuid>, or Link:<where expression>. Link:* selects every Link from this Unit that can resolve; a where expression selects among those, evaluated against the Links themselves (e.g. UpdateType = 'MergeUnits'), which is how to name one Link in a bulk operation, where a UUID cannot be. A Link with UpdateType None resolves nothing and is never selected. An AutoUpdate Link may be resolved by hand: it does what the queue would have done, and nothing when the Link is already level with its source. */
                 resolve?: string;
                 /** @description Merge source unit. Currently it must be a unit ID or 'Self'. */
@@ -52572,6 +52574,8 @@ export interface operations {
                 upgrade?: boolean;
                 /** @description Restore revision source. Supports: Named revisions ('HeadRevisionNum', 'LastReleasedRevisionNum'), direct revision number (e.g., '42'), or entity references ('Tag:uuid', 'ChangeSet:uuid', 'ChangeOrder:uuid', 'Revision:uuid'). Can be prefixed with 'Before:' to select the revision immediately before the specified one (e.g., 'Before:LastReleasedRevisionNum', 'Before:42'). When using Tag or ChangeSet references, the latest revision associated with that entity is selected. 'ChangeOrder:uuid' selects the revision the change order ended at on this Unit and 'Before:ChangeOrder:uuid' the one before it began, which is what undoes a promotion however many revisions it made. */
                 restore?: string;
+                /** @description Replace the Unit's configuration with nothing, recording the change as any edit is recorded. A Release that bundles the emptied Unit removes what earlier Releases deployed of it, which a DestroyGate on the Unit refuses, and takes off the Released DeleteGate, so that the Unit can then be deleted or archived. Cannot be combined with restore, revision_id, upgrade, resolve, merge_source, or merge_external_source. */
+                empty?: boolean;
                 /** @description Resolve Links from this (downstream) Unit to another (upstream) Unit, propagating what each Link's UpdateType says to propagate. Expects Link:*, Link:<uuid>, or Link:<where expression>. Link:* selects every Link from this Unit that can resolve; a where expression selects among those, evaluated against the Links themselves (e.g. UpdateType = 'MergeUnits'), which is how to name one Link in a bulk operation, where a UUID cannot be. A Link with UpdateType None resolves nothing and is never selected. An AutoUpdate Link may be resolved by hand: it does what the queue would have done, and nothing when the Link is already level with its source. */
                 resolve?: string;
                 /** @description Merge source unit. Currently it must be a unit ID or 'Self'. */
@@ -52688,7 +52692,7 @@ export interface operations {
                     DeleteGates?: {
                         [key: string]: boolean | null;
                     } | null;
-                    /** @description An optional set of gates that, if any is present, will block destroy operations */
+                    /** @description An optional set of gates that, if any is present, refuse what would remove the configuration the latest Release deployed of the Unit: a Release that bundles it empty or leaves it out, and withdrawing the latest Release when the one served in its place does not deploy it. Deleting and archiving the Unit are refused by its DeleteGates instead. */
                     DestroyGates?: {
                         [key: string]: boolean | null;
                     } | null;
@@ -62302,7 +62306,7 @@ export interface operations {
                     DeleteGates?: {
                         [key: string]: boolean | null;
                     } | null;
-                    /** @description An optional set of gates that, if any is present, will block destroy operations */
+                    /** @description An optional set of gates that, if any is present, refuse what would remove the configuration the latest Release deployed of the Unit: a Release that bundles it empty or leaves it out, and withdrawing the latest Release when the one served in its place does not deploy it. Deleting and archiving the Unit are refused by its DeleteGates instead. */
                     DestroyGates?: {
                         [key: string]: boolean | null;
                     } | null;
@@ -62805,6 +62809,8 @@ export interface operations {
                 upgrade?: boolean;
                 /** @description Restore revision source. Supports: Named revisions ('HeadRevisionNum', 'LastReleasedRevisionNum'), direct revision number (e.g., '42'), or entity references ('Tag:uuid', 'ChangeSet:uuid', 'ChangeOrder:uuid', 'Revision:uuid'). Can be prefixed with 'Before:' to select the revision immediately before the specified one (e.g., 'Before:LastReleasedRevisionNum', 'Before:42'). When using Tag or ChangeSet references, the latest revision associated with that entity is selected. 'ChangeOrder:uuid' selects the revision the change order ended at on this Unit and 'Before:ChangeOrder:uuid' the one before it began, which is what undoes a promotion however many revisions it made. */
                 restore?: string;
+                /** @description Replace the Unit's configuration with nothing, recording the change as any edit is recorded. A Release that bundles the emptied Unit removes what earlier Releases deployed of it, which a DestroyGate on the Unit refuses, and takes off the Released DeleteGate, so that the Unit can then be deleted or archived. Cannot be combined with restore, revision_id, upgrade, resolve, merge_source, or merge_external_source. */
+                empty?: boolean;
                 /** @description Resolve Links from this (downstream) Unit to another (upstream) Unit, propagating what each Link's UpdateType says to propagate. Expects Link:*, Link:<uuid>, or Link:<where expression>. Link:* selects every Link from this Unit that can resolve; a where expression selects among those, evaluated against the Links themselves (e.g. UpdateType = 'MergeUnits'), which is how to name one Link in a bulk operation, where a UUID cannot be. A Link with UpdateType None resolves nothing and is never selected. An AutoUpdate Link may be resolved by hand: it does what the queue would have done, and nothing when the Link is already level with its source. */
                 resolve?: string;
                 /** @description Merge source unit. Currently it must be a unit ID or 'Self'. */
@@ -62910,7 +62916,7 @@ export interface operations {
                     DeleteGates?: {
                         [key: string]: boolean | null;
                     } | null;
-                    /** @description An optional set of gates that, if any is present, will block destroy operations */
+                    /** @description An optional set of gates that, if any is present, refuse what would remove the configuration the latest Release deployed of the Unit: a Release that bundles it empty or leaves it out, and withdrawing the latest Release when the one served in its place does not deploy it. Deleting and archiving the Unit are refused by its DeleteGates instead. */
                     DestroyGates?: {
                         [key: string]: boolean | null;
                     } | null;
@@ -67094,6 +67100,7 @@ export enum ChangeOrderReleasePriorRevisions {
 }
 export enum ChannelCondition {
     Claimed = "Claimed",
+    Lapsed = "Lapsed",
     Unclaimed = "Unclaimed"
 }
 export enum MergeAlreadyHereKind {

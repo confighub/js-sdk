@@ -7,6 +7,18 @@ version; `X.Y` names the ConfigHub API the packages were generated against (see 
 GitHub release's notes. An "API spec" entry is a re-pin to a new ConfigHub release and
 lists what the generated surface gained or lost.
 
+## 0.11.27 — 2026-12-03
+
+### API
+
+Compared with ConfigHub `v0.11.26`:
+
+#### Added (3)
+
+- parameter `empty` on `PATCH /space/{space_id}/unit/{unit_id}`
+- parameter `empty` on `PUT /space/{space_id}/unit/{unit_id}`
+- parameter `empty` on `PATCH /unit`
+
 ## 0.11.26 — 2026-12-03
 
 ### Changes
