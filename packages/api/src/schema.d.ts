@@ -2778,6 +2778,26 @@ export interface paths {
         patch: operations["PatchRelease"];
         trace?: never;
     };
+    "/space/{space_id}/release/{release_id}/changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get what the selected Release ships
+         * @description Returns what a Release ships compared with an earlier Release of the same Target: each Unit whose bundled Revision differs -- Added, Changed, Emptied or Removed -- with its Revisions in between and the descriptions, users and User-Agents recorded when each was made, the ChangeSets and ChangeOrders those Revisions belong to, and the ChangeOrder the Release was published for. A Revision that merged from upstream lists the upstream Revisions it brought in. Revisions written by Triggers and Link resolves are marked Automated. Units and upstream Revisions the caller cannot view are counted, not listed. A publish's dry run with include=Changes returns the same report for the Release it would publish.
+         */
+        get: operations["GetReleaseChanges"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/space/{space_id}/release/{release_id}/data": {
         parameters: {
             query?: never;
@@ -6195,10 +6215,50 @@ export interface components {
         };
         /** @description Response for successful delete operation */
         DeleteResponse: {
+            /** @description On a dry run, what the delete would do to other entities: those it deletes or archives with the entity, such as a Unit's Links or, for a recursive delete, what a Space holds, and those whose references to it it removes, with detach. Grouped by action and entity type. */
+            Alongside?: components["schemas"]["DeletedAlongside"][];
+            /** @description True when nothing was deleted: the request was a dry run, and this is what it would have done. */
+            DryRun?: boolean;
+            /**
+             * Format: uuid
+             * @description The ID of the entity the response is about.
+             * @example 248df4b7-aa70-47b8-a036-33ac447e668d
+             */
+            EntityID?: string;
+            /** @description The type of the entity the response is about. */
+            EntityType?: string;
             /** @description Error information if the delete operation failed. */
             Error?: components["schemas"]["ResponseError"];
             /** @description Response message. */
             Message?: string;
+            /** @description The slug of the entity the response is about, before an archive replaced it. */
+            Slug?: string;
+        };
+        DeletedAlongside: {
+            /** @description What the delete does to them: Delete, Archive, or Update, for a reference it removes. */
+            Action?: string;
+            /** @description The entities, each named by its Space and slug. */
+            Entities?: components["schemas"]["DeletedAlongsideEntity"][] | null;
+            /** @description The type of the entities. */
+            EntityType?: string;
+        };
+        DeletedAlongsideEntity: {
+            /**
+             * Format: uuid
+             * @description The entity's ID.
+             * @example 248df4b7-aa70-47b8-a036-33ac447e668d
+             */
+            EntityID?: string;
+            /** @description The entity's slug when the delete reached it. */
+            Slug?: string;
+            /**
+             * Format: uuid
+             * @description The entity's Space, when it is in one.
+             * @example 248df4b7-aa70-47b8-a036-33ac447e668d
+             */
+            SpaceID?: string;
+            /** @description The slug of the entity's Space, when it is in one. */
+            SpaceSlug?: string;
         };
         DemoteRequest: {
             /** @description Recorded on each restored Revision. Defaults to naming the ChangeOrder undone. */
@@ -6260,6 +6320,8 @@ export interface components {
         DemoteUnitResult: {
             /** @description Restore, Mark, or Unchanged. */
             Action?: string;
+            /** @description Paths the restore withheld, or on a dry run would withhold, because a guard its clearance did not cover holds them. */
+            Conflicts?: components["schemas"]["MutationConflictList"];
             /** @description The same change path by path, with the values on both sides. Returned when include names Diff. */
             Diff?: components["schemas"]["ConfigDiff"];
             /**
@@ -6278,6 +6340,11 @@ export interface components {
              */
             EndRevisionNum?: number;
             Error?: components["schemas"]["ResponseError"];
+            /**
+             * Format: int64
+             * @description The Unit's head Revision after the restore. Absent on a dry run, and for a Unit the demotion did not write.
+             */
+            HeadRevisionNum?: number;
             /** @description What the restore changed, or on a dry run would change. Returned when include names Mutations. */
             Mutations?: components["schemas"]["ResourceMutationList"];
             /** Format: int64 */
@@ -7022,6 +7089,11 @@ export interface components {
             Error?: components["schemas"]["ResponseError"];
             /** @description Functions produced new mutations (of type other than None) */
             HasNewMutations?: boolean;
+            /**
+             * Format: int64
+             * @description The Unit's head Revision after the write the invocation made. Absent on a dry run, and when the invocation did not write the Unit.
+             */
+            HeadRevisionNum?: number;
             /** @description List of mutations in the same order as the resources in ConfigData */
             Mutations?: components["schemas"]["ResourceMutationList"];
             /** @description List of function invocation indices that resulted in mutations */
@@ -8472,6 +8544,26 @@ export interface components {
              */
             Version?: number;
         };
+        ReleaseChanges: {
+            /** @description The ChangeOrder the Release was published for, first, and the ChangeOrders the listed Revisions belong to, upstream Revisions included, that the caller can view. */
+            ChangeOrders?: components["schemas"]["ChangeOrder"][];
+            /** @description The ChangeSets the listed Revisions belong to, upstream Revisions included, that the caller can view. */
+            ChangeSets?: components["schemas"]["ChangeSet"][];
+            /** @description How many Units whose bundled Revision differs the caller cannot view. */
+            HiddenUnits?: number;
+            /** @description Names of the entities the report refers to by ID alone: each upstream Unit as space/slug, the Space of each ChangeSet and ChangeOrder by slug, the Releases' Target by slug, and each user by username. */
+            Names?: {
+                [key: string]: string;
+            };
+            /** @description The Release it is compared with: by default the latest earlier published Release of the same Target, or the one since names. Absent for the first Release of the Target, whose Units are all Added. */
+            PreviousRelease?: components["schemas"]["Release"];
+            /** @description The Release whose changes are reported. */
+            Release?: components["schemas"]["Release"];
+            /** @description Each Unit whose bundled Revision differs between the two Releases, by slug. A Unit the caller cannot view is not listed, and is counted in HiddenUnits. */
+            Units?: components["schemas"]["ReleaseUnitChange"][];
+            /** @description How many Units since deleted that the Release or the previous one bundled, and that the bundles do not tell apart from the files of Units that still exist, so that they are not listed. A Unit since deleted is otherwise listed by the slug the bundles have for it, with no UnitID and no Revisions, which went with it. */
+            UnnamedDeletedUnits?: number;
+        };
         ReleaseHeldBackUnit: {
             /**
              * Format: uuid
@@ -8573,6 +8665,8 @@ export interface components {
             TagID?: string;
         };
         ReleasePublishResponse: {
+            /** @description What the Release ships compared with the latest earlier published Release of the same Target, as GetReleaseChanges reports it; returned with include=Changes. On a dry run, what a publish would ship. Absent when no Release was created. */
+            Changes?: components["schemas"]["ReleaseChanges"];
             /** @description Why the Release was not published. */
             Error?: components["schemas"]["ResponseError"];
             /** @description For a change order, each ReleasePrerequisite of the stage the Space belongs to, evaluated over the Revisions the Release bundles, whether or not it holds. */
@@ -8583,6 +8677,109 @@ export interface components {
             Message?: string;
             /** @description The published Release, or the latest published Release when no Release was created. */
             Release?: components["schemas"]["Release"];
+        };
+        ReleaseRevision: {
+            /** @description True for a Revision the server derived rather than anyone authoring it: a Trigger's edit or a Link's resolve. */
+            Automated?: boolean;
+            /** @description The ChangeOrders the Revision belongs to. */
+            ChangeOrderIDs?: components["schemas"]["UUID"][];
+            /**
+             * Format: uuid
+             * @description The ChangeSet the Revision belongs to, if any.
+             * @example 248df4b7-aa70-47b8-a036-33ac447e668d
+             */
+            ChangeSetID?: string;
+            /**
+             * Format: date-time
+             * @description When the Revision was made.
+             * @example 2006-01-02T15:04:05Z07:00
+             */
+            CreatedAt?: string;
+            /** @description The Revision's change description. */
+            Description?: string;
+            /**
+             * Format: uuid
+             * @description The Revision.
+             * @example 248df4b7-aa70-47b8-a036-33ac447e668d
+             */
+            RevisionID?: string;
+            /**
+             * Format: int64
+             * @description The Revision's number.
+             */
+            RevisionNum?: number;
+            /** @description The operation that made the Revision, such as UpdateUnit, UpgradeUnit or Resolve. */
+            Source?: string;
+            /** @description True for an authored Revision made without a change description, whose Description is the one the server records in its place, such as its Source or the functions an invocation ran. */
+            Undescribed?: boolean;
+            /** @description For a Revision that merged from an upstream Unit -- an upgrade or a promotion -- the upstream Revisions it brought in, each followed upstream in turn, up to upstream_depth Units. */
+            Upstream?: components["schemas"]["ReleaseUpstreamChange"][];
+            /** @description The User-Agent of the request that made the Revision, which says whether an agent made it. */
+            UserAgent?: string;
+            /**
+             * Format: uuid
+             * @description The user who made the Revision; absent for one no user made.
+             * @example 248df4b7-aa70-47b8-a036-33ac447e668d
+             */
+            UserID?: string;
+        };
+        ReleaseUnitChange: {
+            /**
+             * @description How the Release changes the Unit: Added, Changed, Emptied or Removed.
+             * @enum {string}
+             */
+            Change?: ReleaseUnitChangeChange;
+            /**
+             * Format: int64
+             * @description The Revision the previous Release bundled. Absent for an Added Unit, and for a Unit since deleted whose file does not record it.
+             */
+            FromRevisionNum?: number;
+            /** @description The Unit's Revisions after FromRevisionNum up to ToRevisionNum, oldest first, leaving out the empty Revision a Unit starts with. Absent for a Unit since deleted, whose Revisions went with it. */
+            Revisions?: components["schemas"]["ReleaseRevision"][];
+            /**
+             * Format: int64
+             * @description The Revision the Release bundles. Absent for a Removed Unit, and for a Unit since deleted whose file does not record it.
+             */
+            ToRevisionNum?: number;
+            /**
+             * Format: uuid
+             * @description The Unit. Absent for a Unit since deleted, which UnitSlug names as the bundles did.
+             * @example 248df4b7-aa70-47b8-a036-33ac447e668d
+             */
+            UnitID?: string;
+            /** @description The Unit's slug. */
+            UnitSlug?: string;
+        };
+        ReleaseUpstreamChange: {
+            /**
+             * Format: int64
+             * @description The upstream Revision the merge had taken before. Absent for a clone, which takes the upstream's configuration whole: its Revisions are not listed.
+             */
+            FromRevisionNum?: number;
+            /**
+             * Format: int64
+             * @description How many upstream Revisions the merge brought in that are not listed because the caller cannot view the upstream Unit.
+             */
+            HiddenRevisions?: number;
+            /** @description The upstream Unit's Revisions after FromRevisionNum up to ToRevisionNum, oldest first. Absent for a clone, beyond upstream_depth, and for a Unit the caller cannot view, which HiddenRevisions counts. */
+            Revisions?: components["schemas"]["ReleaseRevision"][];
+            /**
+             * Format: uuid
+             * @description The Space of the upstream Unit.
+             * @example 248df4b7-aa70-47b8-a036-33ac447e668d
+             */
+            SpaceID?: string;
+            /**
+             * Format: int64
+             * @description The upstream Revision the merge took.
+             */
+            ToRevisionNum?: number;
+            /**
+             * Format: uuid
+             * @description The upstream Unit, which Names names.
+             * @example 248df4b7-aa70-47b8-a036-33ac447e668d
+             */
+            UnitID?: string;
         };
         /** @description Resource is a configuration element extracted from a Unit's configuration data. Resources are maintained automatically as Units change and are read-only. */
         Resource: {
@@ -10508,6 +10705,11 @@ export interface components {
             /** @description For a BackingUnit, what became of the entity its document describes. */
             Entity?: components["schemas"]["UploadEntityResult"];
             Error?: components["schemas"]["ResponseError"];
+            /**
+             * Format: int64
+             * @description The Unit's head Revision: the one the write made, or for a Unit the upload did not write, the one it was at. Absent for a Unit a dry run would create.
+             */
+            HeadRevisionNum?: number;
             /** @description What the write changed, or on a dry run would change: the entries of the Unit's MutationSources it produced. Returned when include names Mutations. */
             Mutations?: components["schemas"]["ResourceMutationList"];
             /** @description For an AppConfig Unit, why its rendering (the render Invocation, the placeholder Unit it renders into, and the Link carrying the rendering) could not be set up. The Unit itself was not refused: Error is set when it was. */
@@ -10926,6 +11128,8 @@ export interface operations {
                 archive?: boolean;
                 /** @description Prune: of the Components selected, delete those whose backing Unit is empty, which says the Component should not exist, and keep the Unit, empty and backing nothing, so that it keeps the Component's history and a document that comes back revives it. The others are left alone and are not in the response, so a broad selection deletes only what was emptied. */
                 from_backing_units?: boolean;
+                /** @description If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+                dry_run?: boolean;
             };
             header?: never;
             path?: never;
@@ -11616,6 +11820,8 @@ export interface operations {
                 limit?: number;
                 /** @description The token from the ConfigHub-Continue header of the previous request, to act on the ServiceAccount entities after the last one it acted on. The request's other parameters, except limit, must be the same as those of the request that returned the token. */
                 continue?: string;
+                /** @description If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+                dry_run?: boolean;
             };
             header?: never;
             path?: never;
@@ -12410,6 +12616,8 @@ export interface operations {
                 archive?: boolean;
                 /** @description Prune: of the Spaces selected, delete those whose backing Unit is empty, which says the Space should not exist, and keep the Unit, empty and backing nothing, so that it keeps the Space's history and a document that comes back revives it. The others are left alone and are not in the response, so a broad selection deletes only what was emptied. */
                 from_backing_units?: boolean;
+                /** @description If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+                dry_run?: boolean;
             };
             header?: never;
             path?: never;
@@ -14081,6 +14289,8 @@ export interface operations {
                 archive?: boolean;
                 /** @description Prune: of the Attributes selected, delete those whose backing Unit is empty, which says the Attribute should not exist, and keep the Unit, empty and backing nothing, so that it keeps the Attribute's history and a document that comes back revives it. The others are left alone and are not in the response, so a broad selection deletes only what was emptied. */
                 from_backing_units?: boolean;
+                /** @description If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+                dry_run?: boolean;
             };
             header?: never;
             path?: never;
@@ -15900,6 +16110,8 @@ export interface operations {
                 detach?: boolean;
                 /** @description If true, archive the entities rather than delete them: each is kept, with its history, hidden with the HiddenReason Archived, and given a Slug the server assigns from its ID, so that its own Slug is free. The Slug it had is kept in the label ArchivedSlug. An archived entity can be read, unarchived, or deleted for good, which a delete without archive does. Delete gates refuse an archive as they refuse a delete, and so do references from entities the request does not archive, except those held by history. */
                 archive?: boolean;
+                /** @description If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+                dry_run?: boolean;
             };
             header?: never;
             path?: never;
@@ -17362,6 +17574,8 @@ export interface operations {
                 detach?: boolean;
                 /** @description If true, archive the entities rather than delete them: each is kept, with its history, hidden with the HiddenReason Archived, and given a Slug the server assigns from its ID, so that its own Slug is free. The Slug it had is kept in the label ArchivedSlug. An archived entity can be read, unarchived, or deleted for good, which a delete without archive does. Delete gates refuse an archive as they refuse a delete, and so do references from entities the request does not archive, except those held by history. */
                 archive?: boolean;
+                /** @description If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+                dry_run?: boolean;
             };
             header?: never;
             path?: never;
@@ -18867,6 +19081,8 @@ export interface operations {
                 archive?: boolean;
                 /** @description Prune: of the ChangeWorkflows selected, delete those whose backing Unit is empty, which says the ChangeWorkflow should not exist, and keep the Unit, empty and backing nothing, so that it keeps the ChangeWorkflow's history and a document that comes back revives it. The others are left alone and are not in the response, so a broad selection deletes only what was emptied. */
                 from_backing_units?: boolean;
+                /** @description If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+                dry_run?: boolean;
             };
             header?: never;
             path?: never;
@@ -20386,6 +20602,8 @@ export interface operations {
                 archive?: boolean;
                 /** @description Prune: of the Channels selected, delete those whose backing Unit is empty, which says the Channel should not exist, and keep the Unit, empty and backing nothing, so that it keeps the Channel's history and a document that comes back revives it. The others are left alone and are not in the response, so a broad selection deletes only what was emptied. */
                 from_backing_units?: boolean;
+                /** @description If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+                dry_run?: boolean;
             };
             header?: never;
             path?: never;
@@ -22112,6 +22330,8 @@ export interface operations {
             query?: {
                 /** @description If true, archive the entities rather than delete them: each is kept, with its history, hidden with the HiddenReason Archived, and given a Slug the server assigns from its ID, so that its own Slug is free. The Slug it had is kept in the label ArchivedSlug. An archived entity can be read, unarchived, or deleted for good, which a delete without archive does. Delete gates refuse an archive as they refuse a delete, and so do references from entities the request does not archive, except those held by history. */
                 archive?: boolean;
+                /** @description If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+                dry_run?: boolean;
             };
             header?: never;
             path: {
@@ -23639,6 +23859,8 @@ export interface operations {
                 archive?: boolean;
                 /** @description Prune: of the Filters selected, delete those whose backing Unit is empty, which says the Filter should not exist, and keep the Unit, empty and backing nothing, so that it keeps the Filter's history and a document that comes back revives it. The others are left alone and are not in the response, so a broad selection deletes only what was emptied. */
                 from_backing_units?: boolean;
+                /** @description If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+                dry_run?: boolean;
             };
             header?: never;
             path?: never;
@@ -26314,6 +26536,8 @@ export interface operations {
                 archive?: boolean;
                 /** @description Prune: of the Invocations selected, delete those whose backing Unit is empty, which says the Invocation should not exist, and keep the Unit, empty and backing nothing, so that it keeps the Invocation's history and a document that comes back revives it. The others are left alone and are not in the response, so a broad selection deletes only what was emptied. */
                 from_backing_units?: boolean;
+                /** @description If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+                dry_run?: boolean;
             };
             header?: never;
             path?: never;
@@ -27910,6 +28134,8 @@ export interface operations {
                 archive?: boolean;
                 /** @description Prune: of the Links selected, delete those whose backing Unit is empty, which says the Link should not exist, and keep the Unit, empty and backing nothing, so that it keeps the Link's history and a document that comes back revives it. The others are left alone and are not in the response, so a broad selection deletes only what was emptied. */
                 from_backing_units?: boolean;
+                /** @description If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+                dry_run?: boolean;
             };
             header?: never;
             path?: never;
@@ -31510,6 +31736,8 @@ export interface operations {
                 limit?: number;
                 /** @description The token from the ConfigHub-Continue header of the previous request, to act on the ReviewComment entities after the last one it acted on. The request's other parameters, except limit, must be the same as those of the request that returned the token. */
                 continue?: string;
+                /** @description If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+                dry_run?: boolean;
             };
             header?: never;
             path?: never;
@@ -33207,7 +33435,10 @@ export interface operations {
     };
     DeleteServiceAccount: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+                dry_run?: boolean;
+            };
             header?: never;
             path: {
                 /** @description Unique identifier for a service_account_id */
@@ -33879,7 +34110,10 @@ export interface operations {
     };
     DeleteServiceAccountUserKey: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+                dry_run?: boolean;
+            };
             header?: never;
             path: {
                 /** @description UUID of the service account whose keys are being managed. */
@@ -34417,7 +34651,10 @@ export interface operations {
     };
     DeleteServiceAccountUserToken: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+                dry_run?: boolean;
+            };
             header?: never;
             path: {
                 /** @description UUID of the service account whose tokens are being managed. */
@@ -35237,6 +35474,8 @@ export interface operations {
                 detach?: boolean;
                 /** @description If true, archive the entities rather than delete them: each is kept, with its history, hidden with the HiddenReason Archived, and given a Slug the server assigns from its ID, so that its own Slug is free. The Slug it had is kept in the label ArchivedSlug. An archived entity can be read, unarchived, or deleted for good, which a delete without archive does. Delete gates refuse an archive as they refuse a delete, and so do references from entities the request does not archive, except those held by history. */
                 archive?: boolean;
+                /** @description If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+                dry_run?: boolean;
             };
             header?: never;
             path: {
@@ -36579,6 +36818,8 @@ export interface operations {
             query?: {
                 /** @description If true, archive the entities rather than delete them: each is kept, with its history, hidden with the HiddenReason Archived, and given a Slug the server assigns from its ID, so that its own Slug is free. The Slug it had is kept in the label ArchivedSlug. An archived entity can be read, unarchived, or deleted for good, which a delete without archive does. Delete gates refuse an archive as they refuse a delete, and so do references from entities the request does not archive, except those held by history. */
                 archive?: boolean;
+                /** @description If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+                dry_run?: boolean;
             };
             header?: never;
             path: {
@@ -37759,6 +38000,8 @@ export interface operations {
                 detach?: boolean;
                 /** @description If true, archive the entities rather than delete them: each is kept, with its history, hidden with the HiddenReason Archived, and given a Slug the server assigns from its ID, so that its own Slug is free. The Slug it had is kept in the label ArchivedSlug. An archived entity can be read, unarchived, or deleted for good, which a delete without archive does. Delete gates refuse an archive as they refuse a delete, and so do references from entities the request does not archive, except those held by history. */
                 archive?: boolean;
+                /** @description If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+                dry_run?: boolean;
             };
             header?: never;
             path: {
@@ -38843,6 +39086,8 @@ export interface operations {
                 detach?: boolean;
                 /** @description If true, archive the entities rather than delete them: each is kept, with its history, hidden with the HiddenReason Archived, and given a Slug the server assigns from its ID, so that its own Slug is free. The Slug it had is kept in the label ArchivedSlug. An archived entity can be read, unarchived, or deleted for good, which a delete without archive does. Delete gates refuse an archive as they refuse a delete, and so do references from entities the request does not archive, except those held by history. */
                 archive?: boolean;
+                /** @description If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+                dry_run?: boolean;
             };
             header?: never;
             path: {
@@ -39800,6 +40045,8 @@ export interface operations {
             query?: {
                 /** @description If true, archive the entities rather than delete them: each is kept, with its history, hidden with the HiddenReason Archived, and given a Slug the server assigns from its ID, so that its own Slug is free. The Slug it had is kept in the label ArchivedSlug. An archived entity can be read, unarchived, or deleted for good, which a delete without archive does. Delete gates refuse an archive as they refuse a delete, and so do references from entities the request does not archive, except those held by history. */
                 archive?: boolean;
+                /** @description If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+                dry_run?: boolean;
             };
             header?: never;
             path: {
@@ -40971,6 +41218,8 @@ export interface operations {
             query?: {
                 /** @description If true, archive the entities rather than delete them: each is kept, with its history, hidden with the HiddenReason Archived, and given a Slug the server assigns from its ID, so that its own Slug is free. The Slug it had is kept in the label ArchivedSlug. An archived entity can be read, unarchived, or deleted for good, which a delete without archive does. Delete gates refuse an archive as they refuse a delete, and so do references from entities the request does not archive, except those held by history. */
                 archive?: boolean;
+                /** @description If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+                dry_run?: boolean;
             };
             header?: never;
             path: {
@@ -43485,6 +43734,8 @@ export interface operations {
             query?: {
                 /** @description If true, archive the entities rather than delete them: each is kept, with its history, hidden with the HiddenReason Archived, and given a Slug the server assigns from its ID, so that its own Slug is free. The Slug it had is kept in the label ArchivedSlug. An archived entity can be read, unarchived, or deleted for good, which a delete without archive does. Delete gates refuse an archive as they refuse a delete, and so do references from entities the request does not archive, except those held by history. */
                 archive?: boolean;
+                /** @description If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+                dry_run?: boolean;
             };
             header?: never;
             path: {
@@ -45232,6 +45483,8 @@ export interface operations {
             query?: {
                 /** @description If true, archive the entities rather than delete them: each is kept, with its history, hidden with the HiddenReason Archived, and given a Slug the server assigns from its ID, so that its own Slug is free. The Slug it had is kept in the label ArchivedSlug. An archived entity can be read, unarchived, or deleted for good, which a delete without archive does. Delete gates refuse an archive as they refuse a delete, and so do references from entities the request does not archive, except those held by history. */
                 archive?: boolean;
+                /** @description If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+                dry_run?: boolean;
             };
             header?: never;
             path: {
@@ -46425,6 +46678,8 @@ export interface operations {
             query?: {
                 /** @description If true, archive the entities rather than delete them: each is kept, with its history, hidden with the HiddenReason Archived, and given a Slug the server assigns from its ID, so that its own Slug is free. The Slug it had is kept in the label ArchivedSlug. An archived entity can be read, unarchived, or deleted for good, which a delete without archive does. Delete gates refuse an archive as they refuse a delete, and so do references from entities the request does not archive, except those held by history. */
                 archive?: boolean;
+                /** @description If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+                dry_run?: boolean;
             };
             header?: never;
             path: {
@@ -47284,7 +47539,18 @@ export interface operations {
     };
     PublishRelease: {
         parameters: {
-            query?: never;
+            query?: {
+                /**
+                 * @description Comma-separated parts of the result to return in addition to the Release: Changes for what the Release ships compared with the latest published Release of the same Target, as GetReleaseChanges reports it. With DryRun, that is what a publish would ship.
+                 *
+                 *     Supported values: Changes.
+                 */
+                include?: string;
+                /** @description Follow each merge -- an upgrade or a promotion -- into the Unit it merged from, and list the upstream Revisions it brought in. Default true; false names each merge's upstream Unit and the range of its Revisions without reading them. */
+                upstream?: boolean;
+                /** @description How many upstream Units to follow before stopping. */
+                upstream_depth?: number;
+            };
             header?: never;
             path: {
                 /** @description Unique identifier for a space_id */
@@ -47638,6 +47904,8 @@ export interface operations {
                 detach?: boolean;
                 /** @description If true, archive the entities rather than delete them: each is kept, with its history, hidden with the HiddenReason Archived, and given a Slug the server assigns from its ID, so that its own Slug is free. The Slug it had is kept in the label ArchivedSlug. An archived entity can be read, unarchived, or deleted for good, which a delete without archive does. Delete gates refuse an archive as they refuse a delete, and so do references from entities the request does not archive, except those held by history. */
                 archive?: boolean;
+                /** @description If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+                dry_run?: boolean;
             };
             header?: never;
             path: {
@@ -47840,6 +48108,110 @@ export interface operations {
             };
             /** @description Release data conflict. Data has changed since last read. */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StandardErrorResponse"];
+                };
+            };
+            /** @description Something went wrong while processing Release. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StandardErrorResponse"];
+                };
+            };
+            /** @description Something Release needs is not available now, such as a client holding a Channel a function runs on. Retry later. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StandardErrorResponse"];
+                };
+            };
+            /** @description Something Release waited on did not answer in time, such as a function run on a Channel. */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StandardErrorResponse"];
+                };
+            };
+            /** @description Unexpected error. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StandardErrorResponse"];
+                };
+            };
+        };
+    };
+    GetReleaseChanges: {
+        parameters: {
+            query?: {
+                /** @description The ID of an earlier Release of the Space, published to the same Target, to compare with, to collect what the Target receives across several Releases. Defaults to the latest earlier published Release of the same Target. */
+                since?: string;
+                /** @description Follow each merge -- an upgrade or a promotion -- into the Unit it merged from, and list the upstream Revisions it brought in. Default true; false names each merge's upstream Unit and the range of its Revisions without reading them. */
+                upstream?: boolean;
+                /** @description How many upstream Units to follow before stopping. */
+                upstream_depth?: number;
+            };
+            header?: never;
+            path: {
+                /** @description Unique identifier for a space_id */
+                space_id: string;
+                /** @description Unique identifier for a release_id */
+                release_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReleaseChanges"];
+                };
+            };
+            /** @description Release request is invalid (Bad Request). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StandardErrorResponse"];
+                };
+            };
+            /** @description Unauthorized access. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StandardErrorResponse"];
+                };
+            };
+            /** @description Forbidden access. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StandardErrorResponse"];
+                };
+            };
+            /** @description Release not found. */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -48800,6 +49172,8 @@ export interface operations {
                 detach?: boolean;
                 /** @description If true, archive the entities rather than delete them: each is kept, with its history, hidden with the HiddenReason Archived, and given a Slug the server assigns from its ID, so that its own Slug is free. The Slug it had is kept in the label ArchivedSlug. An archived entity can be read, unarchived, or deleted for good, which a delete without archive does. Delete gates refuse an archive as they refuse a delete, and so do references from entities the request does not archive, except those held by history. */
                 archive?: boolean;
+                /** @description If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+                dry_run?: boolean;
             };
             header?: never;
             path: {
@@ -49757,6 +50131,8 @@ export interface operations {
                 archive?: boolean;
                 /** @description If true, remove the references to the deleted entities from entities the request does not delete, instead of refusing the delete while any remain. References that cannot be removed still refuse it. For a Space, applies to everything the recursive delete removes. */
                 detach?: boolean;
+                /** @description If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+                dry_run?: boolean;
             };
             header?: never;
             path: {
@@ -50950,6 +51326,8 @@ export interface operations {
             query?: {
                 /** @description If true, archive the entities rather than delete them: each is kept, with its history, hidden with the HiddenReason Archived, and given a Slug the server assigns from its ID, so that its own Slug is free. The Slug it had is kept in the label ArchivedSlug. An archived entity can be read, unarchived, or deleted for good, which a delete without archive does. Delete gates refuse an archive as they refuse a delete, and so do references from entities the request does not archive, except those held by history. */
                 archive?: boolean;
+                /** @description If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+                dry_run?: boolean;
             };
             header?: never;
             path: {
@@ -52430,6 +52808,8 @@ export interface operations {
                 detach?: boolean;
                 /** @description If true, archive the entities rather than delete them: each is kept, with its history, hidden with the HiddenReason Archived, and given a Slug the server assigns from its ID, so that its own Slug is free. The Slug it had is kept in the label ArchivedSlug. An archived entity can be read, unarchived, or deleted for good, which a delete without archive does. Delete gates refuse an archive as they refuse a delete, and so do references from entities the request does not archive, except those held by history. */
                 archive?: boolean;
+                /** @description If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+                dry_run?: boolean;
             };
             header?: never;
             path: {
@@ -55191,7 +55571,10 @@ export interface operations {
     };
     DeleteReviewComment: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+                dry_run?: boolean;
+            };
             header?: never;
             path: {
                 /** @description Unique identifier for a space_id */
@@ -56713,6 +57096,8 @@ export interface operations {
             query?: {
                 /** @description If true, archive the entities rather than delete them: each is kept, with its history, hidden with the HiddenReason Archived, and given a Slug the server assigns from its ID, so that its own Slug is free. The Slug it had is kept in the label ArchivedSlug. An archived entity can be read, unarchived, or deleted for good, which a delete without archive does. Delete gates refuse an archive as they refuse a delete, and so do references from entities the request does not archive, except those held by history. */
                 archive?: boolean;
+                /** @description If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+                dry_run?: boolean;
             };
             header?: never;
             path: {
@@ -57938,6 +58323,8 @@ export interface operations {
                 detach?: boolean;
                 /** @description If true, archive the entities rather than delete them: each is kept, with its history, hidden with the HiddenReason Archived, and given a Slug the server assigns from its ID, so that its own Slug is free. The Slug it had is kept in the label ArchivedSlug. An archived entity can be read, unarchived, or deleted for good, which a delete without archive does. Delete gates refuse an archive as they refuse a delete, and so do references from entities the request does not archive, except those held by history. */
                 archive?: boolean;
+                /** @description If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+                dry_run?: boolean;
             };
             header?: never;
             path?: never;
@@ -59439,6 +59826,8 @@ export interface operations {
                 archive?: boolean;
                 /** @description Prune: of the Targets selected, delete those whose backing Unit is empty, which says the Target should not exist, and keep the Unit, empty and backing nothing, so that it keeps the Target's history and a document that comes back revives it. The others are left alone and are not in the response, so a broad selection deletes only what was emptied. */
                 from_backing_units?: boolean;
+                /** @description If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+                dry_run?: boolean;
             };
             header?: never;
             path?: never;
@@ -60988,6 +61377,8 @@ export interface operations {
                 archive?: boolean;
                 /** @description Prune: of the Triggers selected, delete those whose backing Unit is empty, which says the Trigger should not exist, and keep the Unit, empty and backing nothing, so that it keeps the Trigger's history and a document that comes back revives it. The others are left alone and are not in the response, so a broad selection deletes only what was emptied. */
                 from_backing_units?: boolean;
+                /** @description If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+                dry_run?: boolean;
             };
             header?: never;
             path?: never;
@@ -62557,6 +62948,8 @@ export interface operations {
                 detach?: boolean;
                 /** @description If true, archive the entities rather than delete them: each is kept, with its history, hidden with the HiddenReason Archived, and given a Slug the server assigns from its ID, so that its own Slug is free. The Slug it had is kept in the label ArchivedSlug. An archived entity can be read, unarchived, or deleted for good, which a delete without archive does. Delete gates refuse an archive as they refuse a delete, and so do references from entities the request does not archive, except those held by history. */
                 archive?: boolean;
+                /** @description If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+                dry_run?: boolean;
             };
             header?: never;
             path?: never;
@@ -65876,6 +66269,8 @@ export interface operations {
                 archive?: boolean;
                 /** @description Prune: of the Views selected, delete those whose backing Unit is empty, which says the View should not exist, and keep the Unit, empty and backing nothing, so that it keeps the View's history and a document that comes back revives it. The others are left alone and are not in the response, so a broad selection deletes only what was emptied. */
                 from_backing_units?: boolean;
+                /** @description If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+                dry_run?: boolean;
             };
             header?: never;
             path?: never;
@@ -67147,4 +67542,10 @@ export enum ReleaseLiveStatusSync {
 export enum ReleasePublishRequestPriorRevisions {
     Include = "Include",
     Error = "Error"
+}
+export enum ReleaseUnitChangeChange {
+    Added = "Added",
+    Changed = "Changed",
+    Emptied = "Emptied",
+    Removed = "Removed"
 }

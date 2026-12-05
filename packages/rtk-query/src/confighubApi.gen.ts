@@ -66,6 +66,7 @@ const injectedRtkApi = api
             continue: queryArg["continue"],
             archive: queryArg.archive,
             from_backing_units: queryArg.fromBackingUnits,
+            dry_run: queryArg.dryRun,
           },
         }),
         invalidatesTags: ["Component"],
@@ -128,6 +129,7 @@ const injectedRtkApi = api
             include: queryArg.include,
             limit: queryArg.limit,
             continue: queryArg["continue"],
+            dry_run: queryArg.dryRun,
           },
         }),
         invalidatesTags: ["ServiceAccount"],
@@ -173,6 +175,7 @@ const injectedRtkApi = api
             detach: queryArg.detach,
             archive: queryArg.archive,
             from_backing_units: queryArg.fromBackingUnits,
+            dry_run: queryArg.dryRun,
           },
         }),
         invalidatesTags: ["Space"],
@@ -303,6 +306,7 @@ const injectedRtkApi = api
             continue: queryArg["continue"],
             archive: queryArg.archive,
             from_backing_units: queryArg.fromBackingUnits,
+            dry_run: queryArg.dryRun,
           },
         }),
         invalidatesTags: ["Attribute"],
@@ -469,6 +473,7 @@ const injectedRtkApi = api
             continue: queryArg["continue"],
             detach: queryArg.detach,
             archive: queryArg.archive,
+            dry_run: queryArg.dryRun,
           },
         }),
         invalidatesTags: ["ChangeOrder"],
@@ -600,6 +605,7 @@ const injectedRtkApi = api
             continue: queryArg["continue"],
             detach: queryArg.detach,
             archive: queryArg.archive,
+            dry_run: queryArg.dryRun,
           },
         }),
         invalidatesTags: ["ChangeSet"],
@@ -729,6 +735,7 @@ const injectedRtkApi = api
             continue: queryArg["continue"],
             archive: queryArg.archive,
             from_backing_units: queryArg.fromBackingUnits,
+            dry_run: queryArg.dryRun,
           },
         }),
         invalidatesTags: ["ChangeWorkflow"],
@@ -865,6 +872,7 @@ const injectedRtkApi = api
             continue: queryArg["continue"],
             archive: queryArg.archive,
             from_backing_units: queryArg.fromBackingUnits,
+            dry_run: queryArg.dryRun,
           },
         }),
         invalidatesTags: ["Channel"],
@@ -1066,6 +1074,7 @@ const injectedRtkApi = api
           method: "DELETE",
           params: {
             archive: queryArg.archive,
+            dry_run: queryArg.dryRun,
           },
         }),
         invalidatesTags: ["Component"],
@@ -1185,6 +1194,7 @@ const injectedRtkApi = api
             continue: queryArg["continue"],
             archive: queryArg.archive,
             from_backing_units: queryArg.fromBackingUnits,
+            dry_run: queryArg.dryRun,
           },
         }),
         invalidatesTags: ["Filter"],
@@ -1445,6 +1455,7 @@ const injectedRtkApi = api
             continue: queryArg["continue"],
             archive: queryArg.archive,
             from_backing_units: queryArg.fromBackingUnits,
+            dry_run: queryArg.dryRun,
           },
         }),
         invalidatesTags: ["Invocation"],
@@ -1581,6 +1592,7 @@ const injectedRtkApi = api
             continue: queryArg["continue"],
             archive: queryArg.archive,
             from_backing_units: queryArg.fromBackingUnits,
+            dry_run: queryArg.dryRun,
           },
         }),
         invalidatesTags: ["Link"],
@@ -1938,6 +1950,7 @@ const injectedRtkApi = api
             include: queryArg.include,
             limit: queryArg.limit,
             continue: queryArg["continue"],
+            dry_run: queryArg.dryRun,
           },
         }),
         invalidatesTags: ["ReviewComment"],
@@ -2099,6 +2112,9 @@ const injectedRtkApi = api
         query: (queryArg) => ({
           url: `/service_account/${queryArg.serviceAccountId}`,
           method: "DELETE",
+          params: {
+            dry_run: queryArg.dryRun,
+          },
         }),
         invalidatesTags: ["ServiceAccount"],
       }),
@@ -2182,6 +2198,9 @@ const injectedRtkApi = api
         query: (queryArg) => ({
           url: `/service_account/${queryArg.serviceAccountId}/user_key/${queryArg.userKeyId}`,
           method: "DELETE",
+          params: {
+            dry_run: queryArg.dryRun,
+          },
         }),
         invalidatesTags: ["ServiceAccount"],
       }),
@@ -2236,6 +2255,9 @@ const injectedRtkApi = api
         query: (queryArg) => ({
           url: `/service_account/${queryArg.serviceAccountId}/user_token/${queryArg.userTokenId}`,
           method: "DELETE",
+          params: {
+            dry_run: queryArg.dryRun,
+          },
         }),
         invalidatesTags: ["ServiceAccount"],
       }),
@@ -2304,6 +2326,7 @@ const injectedRtkApi = api
             recursive_force: queryArg.recursiveForce,
             detach: queryArg.detach,
             archive: queryArg.archive,
+            dry_run: queryArg.dryRun,
           },
         }),
         invalidatesTags: ["Space"],
@@ -2439,6 +2462,7 @@ const injectedRtkApi = api
           method: "DELETE",
           params: {
             archive: queryArg.archive,
+            dry_run: queryArg.dryRun,
           },
         }),
         invalidatesTags: ["Attribute"],
@@ -2561,6 +2585,7 @@ const injectedRtkApi = api
           params: {
             detach: queryArg.detach,
             archive: queryArg.archive,
+            dry_run: queryArg.dryRun,
           },
         }),
         invalidatesTags: ["ChangeOrder"],
@@ -2678,6 +2703,7 @@ const injectedRtkApi = api
           params: {
             detach: queryArg.detach,
             archive: queryArg.archive,
+            dry_run: queryArg.dryRun,
           },
         }),
         invalidatesTags: ["ChangeSet"],
@@ -2777,6 +2803,7 @@ const injectedRtkApi = api
           method: "DELETE",
           params: {
             archive: queryArg.archive,
+            dry_run: queryArg.dryRun,
           },
         }),
         invalidatesTags: ["ChangeWorkflow"],
@@ -2899,6 +2926,7 @@ const injectedRtkApi = api
           method: "DELETE",
           params: {
             archive: queryArg.archive,
+            dry_run: queryArg.dryRun,
           },
         }),
         invalidatesTags: ["Channel"],
@@ -3147,6 +3175,7 @@ const injectedRtkApi = api
             method: "DELETE",
             params: {
               archive: queryArg.archive,
+              dry_run: queryArg.dryRun,
             },
           }),
           invalidatesTags: ["Filter"],
@@ -3337,6 +3366,7 @@ const injectedRtkApi = api
           method: "DELETE",
           params: {
             archive: queryArg.archive,
+            dry_run: queryArg.dryRun,
           },
         }),
         invalidatesTags: ["Invocation"],
@@ -3452,6 +3482,7 @@ const injectedRtkApi = api
           method: "DELETE",
           params: {
             archive: queryArg.archive,
+            dry_run: queryArg.dryRun,
           },
         }),
         invalidatesTags: ["Link"],
@@ -3560,6 +3591,11 @@ const injectedRtkApi = api
           url: `/space/${queryArg.spaceId}/release`,
           method: "POST",
           body: queryArg.releasePublishRequest,
+          params: {
+            include: queryArg.include,
+            upstream: queryArg.upstream,
+            upstream_depth: queryArg.upstreamDepth,
+          },
         }),
         invalidatesTags: ["Release"],
       }),
@@ -3573,6 +3609,7 @@ const injectedRtkApi = api
           params: {
             detach: queryArg.detach,
             archive: queryArg.archive,
+            dry_run: queryArg.dryRun,
           },
         }),
         invalidatesTags: ["Release"],
@@ -3616,6 +3653,20 @@ const injectedRtkApi = api
           },
         }),
         invalidatesTags: ["Release"],
+      }),
+      getReleaseChanges: build.query<
+        GetReleaseChangesApiResponse,
+        GetReleaseChangesApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/space/${queryArg.spaceId}/release/${queryArg.releaseId}/changes`,
+          params: {
+            since: queryArg.since,
+            upstream: queryArg.upstream,
+            upstream_depth: queryArg.upstreamDepth,
+          },
+        }),
+        providesTags: ["Release"],
       }),
       downloadReleaseData: build.query<
         DownloadReleaseDataApiResponse,
@@ -3684,6 +3735,7 @@ const injectedRtkApi = api
           params: {
             detach: queryArg.detach,
             archive: queryArg.archive,
+            dry_run: queryArg.dryRun,
           },
         }),
         invalidatesTags: ["Tag"],
@@ -3771,6 +3823,7 @@ const injectedRtkApi = api
             params: {
               archive: queryArg.archive,
               detach: queryArg.detach,
+              dry_run: queryArg.dryRun,
             },
           }),
           invalidatesTags: ["Target"],
@@ -3889,6 +3942,7 @@ const injectedRtkApi = api
           method: "DELETE",
           params: {
             archive: queryArg.archive,
+            dry_run: queryArg.dryRun,
           },
         }),
         invalidatesTags: ["Trigger"],
@@ -4026,6 +4080,7 @@ const injectedRtkApi = api
           params: {
             detach: queryArg.detach,
             archive: queryArg.archive,
+            dry_run: queryArg.dryRun,
           },
         }),
         invalidatesTags: ["Unit"],
@@ -4355,6 +4410,9 @@ const injectedRtkApi = api
         query: (queryArg) => ({
           url: `/space/${queryArg.spaceId}/unit/${queryArg.unitId}/review_comment/${queryArg.reviewCommentId}`,
           method: "DELETE",
+          params: {
+            dry_run: queryArg.dryRun,
+          },
         }),
         invalidatesTags: ["ReviewComment"],
       }),
@@ -4501,6 +4559,7 @@ const injectedRtkApi = api
           method: "DELETE",
           params: {
             archive: queryArg.archive,
+            dry_run: queryArg.dryRun,
           },
         }),
         invalidatesTags: ["View"],
@@ -4587,6 +4646,7 @@ const injectedRtkApi = api
             continue: queryArg["continue"],
             detach: queryArg.detach,
             archive: queryArg.archive,
+            dry_run: queryArg.dryRun,
           },
         }),
         invalidatesTags: ["Tag"],
@@ -4713,6 +4773,7 @@ const injectedRtkApi = api
             detach: queryArg.detach,
             archive: queryArg.archive,
             from_backing_units: queryArg.fromBackingUnits,
+            dry_run: queryArg.dryRun,
           },
         }),
         invalidatesTags: ["Target"],
@@ -4850,6 +4911,7 @@ const injectedRtkApi = api
             continue: queryArg["continue"],
             archive: queryArg.archive,
             from_backing_units: queryArg.fromBackingUnits,
+            dry_run: queryArg.dryRun,
           },
         }),
         invalidatesTags: ["Trigger"],
@@ -4986,6 +5048,7 @@ const injectedRtkApi = api
             continue: queryArg["continue"],
             detach: queryArg.detach,
             archive: queryArg.archive,
+            dry_run: queryArg.dryRun,
           },
         }),
         invalidatesTags: ["Unit"],
@@ -5320,6 +5383,7 @@ const injectedRtkApi = api
             continue: queryArg["continue"],
             archive: queryArg.archive,
             from_backing_units: queryArg.fromBackingUnits,
+            dry_run: queryArg.dryRun,
           },
         }),
         invalidatesTags: ["View"],
@@ -5536,6 +5600,8 @@ export type BulkDeleteComponentsApiArg = {
   archive?: boolean;
   /** Prune: of the Components selected, delete those whose backing Unit is empty, which says the Component should not exist, and keep the Unit, empty and backing nothing, so that it keeps the Component's history and a document that comes back revives it. The others are left alone and are not in the response, so a broad selection deletes only what was emptied. */
   fromBackingUnits?: boolean;
+  /** If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+  dryRun?: boolean;
 };
 export type BulkPatchComponentsApiResponse =
   | /** status 200 OK */ ComponentCreateOrUpdateResponseRead[]
@@ -5851,6 +5917,8 @@ export type BulkDeleteServiceAccountsApiArg = {
   limit?: number;
   /** The token from the ConfigHub-Continue header of the previous request, to act on the ServiceAccount entities after the last one it acted on. The request's other parameters, except limit, must be the same as those of the request that returned the token. */
   continue?: string;
+  /** If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+  dryRun?: boolean;
 };
 export type BulkPatchServiceAccountsApiResponse =
   | /** status 200 OK */ ServiceAccountCreateOrUpdateResponseRead[]
@@ -6075,6 +6143,8 @@ export type BulkDeleteSpacesApiArg = {
   archive?: boolean;
   /** Prune: of the Spaces selected, delete those whose backing Unit is empty, which says the Space should not exist, and keep the Unit, empty and backing nothing, so that it keeps the Space's history and a document that comes back revives it. The others are left alone and are not in the response, so a broad selection deletes only what was emptied. */
   fromBackingUnits?: boolean;
+  /** If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+  dryRun?: boolean;
 };
 export type BulkPatchSpacesApiResponse =
   | /** status 200 OK */ SpaceCreateOrUpdateResponseRead[]
@@ -6726,6 +6796,8 @@ export type BulkDeleteAttributesApiArg = {
   archive?: boolean;
   /** Prune: of the Attributes selected, delete those whose backing Unit is empty, which says the Attribute should not exist, and keep the Unit, empty and backing nothing, so that it keeps the Attribute's history and a document that comes back revives it. The others are left alone and are not in the response, so a broad selection deletes only what was emptied. */
   fromBackingUnits?: boolean;
+  /** If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+  dryRun?: boolean;
 };
 export type ListAllAttributesApiResponse =
   /** status 200 OK */ ExtendedAttributeRead[];
@@ -7639,6 +7711,8 @@ export type BulkDeleteChangeOrdersApiArg = {
   detach?: boolean;
   /** If true, archive the entities rather than delete them: each is kept, with its history, hidden with the HiddenReason Archived, and given a Slug the server assigns from its ID, so that its own Slug is free. The Slug it had is kept in the label ArchivedSlug. An archived entity can be read, unarchived, or deleted for good, which a delete without archive does. Delete gates refuse an archive as they refuse a delete, and so do references from entities the request does not archive, except those held by history. */
   archive?: boolean;
+  /** If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+  dryRun?: boolean;
 };
 export type ListAllChangeOrdersApiResponse =
   /** status 200 OK */ ExtendedChangeOrderRead[];
@@ -8387,6 +8461,8 @@ export type BulkDeleteChangeSetsApiArg = {
   detach?: boolean;
   /** If true, archive the entities rather than delete them: each is kept, with its history, hidden with the HiddenReason Archived, and given a Slug the server assigns from its ID, so that its own Slug is free. The Slug it had is kept in the label ArchivedSlug. An archived entity can be read, unarchived, or deleted for good, which a delete without archive does. Delete gates refuse an archive as they refuse a delete, and so do references from entities the request does not archive, except those held by history. */
   archive?: boolean;
+  /** If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+  dryRun?: boolean;
 };
 export type ListAllChangeSetsApiResponse =
   /** status 200 OK */ ExtendedChangeSetRead[];
@@ -9106,6 +9182,8 @@ export type BulkDeleteChangeWorkflowsApiArg = {
   archive?: boolean;
   /** Prune: of the ChangeWorkflows selected, delete those whose backing Unit is empty, which says the ChangeWorkflow should not exist, and keep the Unit, empty and backing nothing, so that it keeps the ChangeWorkflow's history and a document that comes back revives it. The others are left alone and are not in the response, so a broad selection deletes only what was emptied. */
   fromBackingUnits?: boolean;
+  /** If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+  dryRun?: boolean;
 };
 export type ListAllChangeWorkflowsApiResponse =
   /** status 200 OK */ ExtendedChangeWorkflowRead[];
@@ -9887,6 +9965,8 @@ export type BulkDeleteChannelsApiArg = {
   archive?: boolean;
   /** Prune: of the Channels selected, delete those whose backing Unit is empty, which says the Channel should not exist, and keep the Unit, empty and backing nothing, so that it keeps the Channel's history and a document that comes back revives it. The others are left alone and are not in the response, so a broad selection deletes only what was emptied. */
   fromBackingUnits?: boolean;
+  /** If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+  dryRun?: boolean;
 };
 export type ListAllChannelsApiResponse =
   /** status 200 OK */ ExtendedChannelRead[];
@@ -10853,6 +10933,8 @@ export type DeleteComponentApiArg = {
   componentId: string;
   /** If true, archive the entities rather than delete them: each is kept, with its history, hidden with the HiddenReason Archived, and given a Slug the server assigns from its ID, so that its own Slug is free. The Slug it had is kept in the label ArchivedSlug. An archived entity can be read, unarchived, or deleted for good, which a delete without archive does. Delete gates refuse an archive as they refuse a delete, and so do references from entities the request does not archive, except those held by history. */
   archive?: boolean;
+  /** If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+  dryRun?: boolean;
 };
 export type GetComponentApiResponse =
   /** status 200 OK */ ExtendedComponentRead;
@@ -11061,6 +11143,8 @@ export type BulkDeleteFiltersApiArg = {
   archive?: boolean;
   /** Prune: of the Filters selected, delete those whose backing Unit is empty, which says the Filter should not exist, and keep the Unit, empty and backing nothing, so that it keeps the Filter's history and a document that comes back revives it. The others are left alone and are not in the response, so a broad selection deletes only what was emptied. */
   fromBackingUnits?: boolean;
+  /** If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+  dryRun?: boolean;
 };
 export type ListAllFiltersApiResponse =
   /** status 200 OK */ ExtendedFilterRead[];
@@ -12236,6 +12320,8 @@ export type BulkDeleteInvocationsApiArg = {
   archive?: boolean;
   /** Prune: of the Invocations selected, delete those whose backing Unit is empty, which says the Invocation should not exist, and keep the Unit, empty and backing nothing, so that it keeps the Invocation's history and a document that comes back revives it. The others are left alone and are not in the response, so a broad selection deletes only what was emptied. */
   fromBackingUnits?: boolean;
+  /** If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+  dryRun?: boolean;
 };
 export type ListAllInvocationsApiResponse =
   /** status 200 OK */ ExtendedInvocationRead[];
@@ -13029,6 +13115,8 @@ export type BulkDeleteLinksApiArg = {
   archive?: boolean;
   /** Prune: of the Links selected, delete those whose backing Unit is empty, which says the Link should not exist, and keep the Unit, empty and backing nothing, so that it keeps the Link's history and a document that comes back revives it. The others are left alone and are not in the response, so a broad selection deletes only what was emptied. */
   fromBackingUnits?: boolean;
+  /** If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+  dryRun?: boolean;
 };
 export type SearchListLinksApiResponse =
   /** status 200 OK */ ExtendedLinkRead[];
@@ -14519,6 +14607,8 @@ export type BulkDeleteReviewCommentsApiArg = {
   limit?: number;
   /** The token from the ConfigHub-Continue header of the previous request, to act on the ReviewComment entities after the last one it acted on. The request's other parameters, except limit, must be the same as those of the request that returned the token. */
   continue?: string;
+  /** If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+  dryRun?: boolean;
 };
 export type ListAllReviewCommentsApiResponse =
   /** status 200 OK */ ExtendedReviewCommentRead[];
@@ -15325,6 +15415,8 @@ export type DeleteServiceAccountApiResponse =
 export type DeleteServiceAccountApiArg = {
   /** Unique identifier for a service_account_id */
   serviceAccountId: string;
+  /** If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+  dryRun?: boolean;
 };
 export type GetServiceAccountApiResponse =
   /** status 200 OK */ ExtendedServiceAccountRead;
@@ -15507,6 +15599,8 @@ export type DeleteServiceAccountUserKeyApiArg = {
   serviceAccountId: string;
   /** UUID of the key. To address a key by its thumbprint, list with where "Kid = '<kid>'". */
   userKeyId: string;
+  /** If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+  dryRun?: boolean;
 };
 export type GetServiceAccountUserKeyApiResponse =
   /** status 200 OK */ ExtendedUserKeyRead;
@@ -15640,6 +15734,8 @@ export type DeleteServiceAccountUserTokenApiArg = {
   serviceAccountId: string;
   /** UUID of the token's record. To address a token by the jti it carries, list with where "Jti = '<jti>'". */
   userTokenId: string;
+  /** If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+  dryRun?: boolean;
 };
 export type GetServiceAccountUserTokenApiResponse =
   /** status 200 OK */ ExtendedUserTokenRead;
@@ -15836,6 +15932,8 @@ export type DeleteSpaceApiArg = {
   detach?: boolean;
   /** If true, archive the entities rather than delete them: each is kept, with its history, hidden with the HiddenReason Archived, and given a Slug the server assigns from its ID, so that its own Slug is free. The Slug it had is kept in the label ArchivedSlug. An archived entity can be read, unarchived, or deleted for good, which a delete without archive does. Delete gates refuse an archive as they refuse a delete, and so do references from entities the request does not archive, except those held by history. */
   archive?: boolean;
+  /** If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+  dryRun?: boolean;
 };
 export type GetSpaceApiResponse = /** status 200 OK */ ExtendedSpaceRead;
 export type GetSpaceApiArg = {
@@ -16239,6 +16337,8 @@ export type DeleteAttributeApiArg = {
   attributeId: string;
   /** If true, archive the entities rather than delete them: each is kept, with its history, hidden with the HiddenReason Archived, and given a Slug the server assigns from its ID, so that its own Slug is free. The Slug it had is kept in the label ArchivedSlug. An archived entity can be read, unarchived, or deleted for good, which a delete without archive does. Delete gates refuse an archive as they refuse a delete, and so do references from entities the request does not archive, except those held by history. */
   archive?: boolean;
+  /** If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+  dryRun?: boolean;
 };
 export type GetAttributeApiResponse =
   /** status 200 OK */ ExtendedAttributeRead;
@@ -16507,6 +16607,8 @@ export type DeleteChangeOrderApiArg = {
   detach?: boolean;
   /** If true, archive the entities rather than delete them: each is kept, with its history, hidden with the HiddenReason Archived, and given a Slug the server assigns from its ID, so that its own Slug is free. The Slug it had is kept in the label ArchivedSlug. An archived entity can be read, unarchived, or deleted for good, which a delete without archive does. Delete gates refuse an archive as they refuse a delete, and so do references from entities the request does not archive, except those held by history. */
   archive?: boolean;
+  /** If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+  dryRun?: boolean;
 };
 export type GetChangeOrderApiResponse =
   /** status 200 OK */ ExtendedChangeOrderRead;
@@ -16771,6 +16873,8 @@ export type DeleteChangeSetApiArg = {
   detach?: boolean;
   /** If true, archive the entities rather than delete them: each is kept, with its history, hidden with the HiddenReason Archived, and given a Slug the server assigns from its ID, so that its own Slug is free. The Slug it had is kept in the label ArchivedSlug. An archived entity can be read, unarchived, or deleted for good, which a delete without archive does. Delete gates refuse an archive as they refuse a delete, and so do references from entities the request does not archive, except those held by history. */
   archive?: boolean;
+  /** If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+  dryRun?: boolean;
 };
 export type GetChangeSetApiResponse =
   /** status 200 OK */ ExtendedChangeSetRead;
@@ -17009,6 +17113,8 @@ export type DeleteChangeWorkflowApiArg = {
   changeWorkflowId: string;
   /** If true, archive the entities rather than delete them: each is kept, with its history, hidden with the HiddenReason Archived, and given a Slug the server assigns from its ID, so that its own Slug is free. The Slug it had is kept in the label ArchivedSlug. An archived entity can be read, unarchived, or deleted for good, which a delete without archive does. Delete gates refuse an archive as they refuse a delete, and so do references from entities the request does not archive, except those held by history. */
   archive?: boolean;
+  /** If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+  dryRun?: boolean;
 };
 export type GetChangeWorkflowApiResponse =
   /** status 200 OK */ ExtendedChangeWorkflowRead;
@@ -17271,6 +17377,8 @@ export type DeleteChannelApiArg = {
   channelId: string;
   /** If true, archive the entities rather than delete them: each is kept, with its history, hidden with the HiddenReason Archived, and given a Slug the server assigns from its ID, so that its own Slug is free. The Slug it had is kept in the label ArchivedSlug. An archived entity can be read, unarchived, or deleted for good, which a delete without archive does. Delete gates refuse an archive as they refuse a delete, and so do references from entities the request does not archive, except those held by history. */
   archive?: boolean;
+  /** If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+  dryRun?: boolean;
 };
 export type GetChannelApiResponse = /** status 200 OK */ ExtendedChannelRead;
 export type GetChannelApiArg = {
@@ -17767,6 +17875,8 @@ export type DeleteFilterApiArg = {
   filterId: string;
   /** If true, archive the entities rather than delete them: each is kept, with its history, hidden with the HiddenReason Archived, and given a Slug the server assigns from its ID, so that its own Slug is free. The Slug it had is kept in the label ArchivedSlug. An archived entity can be read, unarchived, or deleted for good, which a delete without archive does. Delete gates refuse an archive as they refuse a delete, and so do references from entities the request does not archive, except those held by history. */
   archive?: boolean;
+  /** If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+  dryRun?: boolean;
 };
 export type GetFilterApiResponse = /** status 200 OK */ ExtendedFilterRead;
 export type GetFilterApiArg = {
@@ -18271,6 +18381,8 @@ export type DeleteInvocationApiArg = {
   invocationId: string;
   /** If true, archive the entities rather than delete them: each is kept, with its history, hidden with the HiddenReason Archived, and given a Slug the server assigns from its ID, so that its own Slug is free. The Slug it had is kept in the label ArchivedSlug. An archived entity can be read, unarchived, or deleted for good, which a delete without archive does. Delete gates refuse an archive as they refuse a delete, and so do references from entities the request does not archive, except those held by history. */
   archive?: boolean;
+  /** If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+  dryRun?: boolean;
 };
 export type GetInvocationApiResponse =
   /** status 200 OK */ ExtendedInvocationRead;
@@ -18538,6 +18650,8 @@ export type DeleteLinkApiArg = {
   linkId: string;
   /** If true, archive the entities rather than delete them: each is kept, with its history, hidden with the HiddenReason Archived, and given a Slug the server assigns from its ID, so that its own Slug is free. The Slug it had is kept in the label ArchivedSlug. An archived entity can be read, unarchived, or deleted for good, which a delete without archive does. Delete gates refuse an archive as they refuse a delete, and so do references from entities the request does not archive, except those held by history. */
   archive?: boolean;
+  /** If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+  dryRun?: boolean;
 };
 export type GetLinkApiResponse = /** status 200 OK */ ExtendedLinkRead;
 export type GetLinkApiArg = {
@@ -18822,6 +18936,14 @@ export type PublishReleaseApiResponse =
 export type PublishReleaseApiArg = {
   /** Unique identifier for a space_id */
   spaceId: string;
+  /** Comma-separated parts of the result to return in addition to the Release: Changes for what the Release ships compared with the latest published Release of the same Target, as GetReleaseChanges reports it. With DryRun, that is what a publish would ship.
+    
+    Supported values: Changes. */
+  include?: string;
+  /** Follow each merge -- an upgrade or a promotion -- into the Unit it merged from, and list the upstream Revisions it brought in. Default true; false names each merge's upstream Unit and the range of its Revisions without reading them. */
+  upstream?: boolean;
+  /** How many upstream Units to follow before stopping. */
+  upstreamDepth?: number;
   releasePublishRequest: ReleasePublishRequest;
 };
 export type DeleteReleaseApiResponse =
@@ -18835,6 +18957,8 @@ export type DeleteReleaseApiArg = {
   detach?: boolean;
   /** If true, archive the entities rather than delete them: each is kept, with its history, hidden with the HiddenReason Archived, and given a Slug the server assigns from its ID, so that its own Slug is free. The Slug it had is kept in the label ArchivedSlug. An archived entity can be read, unarchived, or deleted for good, which a delete without archive does. Delete gates refuse an archive as they refuse a delete, and so do references from entities the request does not archive, except those held by history. */
   archive?: boolean;
+  /** If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+  dryRun?: boolean;
 };
 export type GetExtendedReleaseApiResponse =
   /** status 200 Release with additional related entities expanded based on the request's include parameter. */ ExtendedReleaseRead;
@@ -18903,6 +19027,20 @@ export type UpdateReleaseApiArg = {
   /** If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
   dryRun?: boolean;
   release: Release;
+};
+export type GetReleaseChangesApiResponse =
+  /** status 200 OK */ ReleaseChangesRead;
+export type GetReleaseChangesApiArg = {
+  /** Unique identifier for a space_id */
+  spaceId: string;
+  /** Unique identifier for a release_id */
+  releaseId: string;
+  /** The ID of an earlier Release of the Space, published to the same Target, to compare with, to collect what the Target receives across several Releases. Defaults to the latest earlier published Release of the same Target. */
+  since?: string;
+  /** Follow each merge -- an upgrade or a promotion -- into the Unit it merged from, and list the upstream Revisions it brought in. Default true; false names each merge's upstream Unit and the range of its Revisions without reading them. */
+  upstream?: boolean;
+  /** How many upstream Units to follow before stopping. */
+  upstreamDepth?: number;
 };
 export type DownloadReleaseDataApiResponse = /** status 200 OK */ string;
 export type DownloadReleaseDataApiArg = {
@@ -19081,6 +19219,8 @@ export type DeleteTagApiArg = {
   detach?: boolean;
   /** If true, archive the entities rather than delete them: each is kept, with its history, hidden with the HiddenReason Archived, and given a Slug the server assigns from its ID, so that its own Slug is free. The Slug it had is kept in the label ArchivedSlug. An archived entity can be read, unarchived, or deleted for good, which a delete without archive does. Delete gates refuse an archive as they refuse a delete, and so do references from entities the request does not archive, except those held by history. */
   archive?: boolean;
+  /** If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+  dryRun?: boolean;
 };
 export type GetTagApiResponse = /** status 200 OK */ ExtendedTagRead;
 export type GetTagApiArg = {
@@ -19328,6 +19468,8 @@ export type DeleteTargetApiArg = {
   archive?: boolean;
   /** If true, remove the references to the deleted entities from entities the request does not delete, instead of refusing the delete while any remain. References that cannot be removed still refuse it. For a Space, applies to everything the recursive delete removes. */
   detach?: boolean;
+  /** If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+  dryRun?: boolean;
 };
 export type GetTargetApiResponse = /** status 200 OK */ ExtendedTargetRead;
 export type GetTargetApiArg = {
@@ -19599,6 +19741,8 @@ export type DeleteTriggerApiArg = {
   triggerId: string;
   /** If true, archive the entities rather than delete them: each is kept, with its history, hidden with the HiddenReason Archived, and given a Slug the server assigns from its ID, so that its own Slug is free. The Slug it had is kept in the label ArchivedSlug. An archived entity can be read, unarchived, or deleted for good, which a delete without archive does. Delete gates refuse an archive as they refuse a delete, and so do references from entities the request does not archive, except those held by history. */
   archive?: boolean;
+  /** If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+  dryRun?: boolean;
 };
 export type GetTriggerApiResponse = /** status 200 OK */ ExtendedTriggerRead;
 export type GetTriggerApiArg = {
@@ -19943,6 +20087,8 @@ export type DeleteUnitApiArg = {
   detach?: boolean;
   /** If true, archive the entities rather than delete them: each is kept, with its history, hidden with the HiddenReason Archived, and given a Slug the server assigns from its ID, so that its own Slug is free. The Slug it had is kept in the label ArchivedSlug. An archived entity can be read, unarchived, or deleted for good, which a delete without archive does. Delete gates refuse an archive as they refuse a delete, and so do references from entities the request does not archive, except those held by history. */
   archive?: boolean;
+  /** If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+  dryRun?: boolean;
 };
 export type GetUnitApiResponse =
   /** status 200 Unit with capability to extend additional related entities. */ ExtendedUnitRead;
@@ -20874,6 +21020,8 @@ export type DeleteReviewCommentApiArg = {
   unitId: string;
   /** Unique identifier for a review_comment_id */
   reviewCommentId: string;
+  /** If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+  dryRun?: boolean;
 };
 export type GetReviewCommentApiResponse =
   /** status 200 OK */ ExtendedReviewCommentRead;
@@ -21288,6 +21436,8 @@ export type DeleteViewApiArg = {
   viewId: string;
   /** If true, archive the entities rather than delete them: each is kept, with its history, hidden with the HiddenReason Archived, and given a Slug the server assigns from its ID, so that its own Slug is free. The Slug it had is kept in the label ArchivedSlug. An archived entity can be read, unarchived, or deleted for good, which a delete without archive does. Delete gates refuse an archive as they refuse a delete, and so do references from entities the request does not archive, except those held by history. */
   archive?: boolean;
+  /** If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+  dryRun?: boolean;
 };
 export type GetViewApiResponse = /** status 200 OK */ ExtendedViewRead;
 export type GetViewApiArg = {
@@ -21487,6 +21637,8 @@ export type BulkDeleteTagsApiArg = {
   detach?: boolean;
   /** If true, archive the entities rather than delete them: each is kept, with its history, hidden with the HiddenReason Archived, and given a Slug the server assigns from its ID, so that its own Slug is free. The Slug it had is kept in the label ArchivedSlug. An archived entity can be read, unarchived, or deleted for good, which a delete without archive does. Delete gates refuse an archive as they refuse a delete, and so do references from entities the request does not archive, except those held by history. */
   archive?: boolean;
+  /** If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+  dryRun?: boolean;
 };
 export type ListAllTagsApiResponse = /** status 200 OK */ ExtendedTagRead[];
 export type ListAllTagsApiArg = {
@@ -22201,6 +22353,8 @@ export type BulkDeleteTargetsApiArg = {
   archive?: boolean;
   /** Prune: of the Targets selected, delete those whose backing Unit is empty, which says the Target should not exist, and keep the Unit, empty and backing nothing, so that it keeps the Target's history and a document that comes back revives it. The others are left alone and are not in the response, so a broad selection deletes only what was emptied. */
   fromBackingUnits?: boolean;
+  /** If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+  dryRun?: boolean;
 };
 export type ListAllTargetsApiResponse =
   /** status 200 OK */ ExtendedTargetRead[];
@@ -22992,6 +23146,8 @@ export type BulkDeleteTriggersApiArg = {
   archive?: boolean;
   /** Prune: of the Triggers selected, delete those whose backing Unit is empty, which says the Trigger should not exist, and keep the Unit, empty and backing nothing, so that it keeps the Trigger's history and a document that comes back revives it. The others are left alone and are not in the response, so a broad selection deletes only what was emptied. */
   fromBackingUnits?: boolean;
+  /** If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+  dryRun?: boolean;
 };
 export type ListAllTriggersApiResponse =
   /** status 200 OK */ ExtendedTriggerRead[];
@@ -23817,6 +23973,8 @@ export type BulkDeleteUnitsApiArg = {
   detach?: boolean;
   /** If true, archive the entities rather than delete them: each is kept, with its history, hidden with the HiddenReason Archived, and given a Slug the server assigns from its ID, so that its own Slug is free. The Slug it had is kept in the label ArchivedSlug. An archived entity can be read, unarchived, or deleted for good, which a delete without archive does. Delete gates refuse an archive as they refuse a delete, and so do references from entities the request does not archive, except those held by history. */
   archive?: boolean;
+  /** If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+  dryRun?: boolean;
 };
 export type ListAllUnitsApiResponse = /** status 200 OK */ ExtendedUnitRead[];
 export type ListAllUnitsApiArg = {
@@ -25541,6 +25699,8 @@ export type BulkDeleteViewsApiArg = {
   archive?: boolean;
   /** Prune: of the Views selected, delete those whose backing Unit is empty, which says the View should not exist, and keep the Unit, empty and backing nothing, so that it keeps the View's history and a document that comes back revives it. The others are left alone and are not in the response, so a broad selection deletes only what was emptied. */
   fromBackingUnits?: boolean;
+  /** If true, report what the write would do without doing it: the write runs, including every check it makes, and is then rolled back. The response is the one the write would return, with the entities as they would be written. An entity a dry run creates is given an ID that the real create will not reuse. */
+  dryRun?: boolean;
 };
 export type ListAllViewsApiResponse = /** status 200 OK */ ExtendedViewRead[];
 export type ListAllViewsApiArg = {
@@ -26221,6 +26381,24 @@ export type BulkUnarchiveViewsApiArg = {
   /** The token from the ConfigHub-Continue header of the previous request, to act on the View entities after the last one it acted on. The request's other parameters, except limit, must be the same as those of the request that returned the token. */
   continue?: string;
 };
+export type DeletedAlongsideEntity = {
+  /** The entity's ID. */
+  EntityID?: string;
+  /** The entity's slug when the delete reached it. */
+  Slug?: string;
+  /** The entity's Space, when it is in one. */
+  SpaceID?: string;
+  /** The slug of the entity's Space, when it is in one. */
+  SpaceSlug?: string;
+};
+export type DeletedAlongside = {
+  /** What the delete does to them: Delete, Archive, or Update, for a reference it removes. */
+  Action?: string;
+  /** The entities, each named by its Space and slug. */
+  Entities?: DeletedAlongsideEntity[] | null;
+  /** The type of the entities. */
+  EntityType?: string;
+};
 export type ErrorItem = {
   /** A clear explanation of what went wrong */
   Description?: string;
@@ -26252,10 +26430,20 @@ export type ResponseError = {
   Type?: string;
 };
 export type DeleteResponse = {
+  /** On a dry run, what the delete would do to other entities: those it deletes or archives with the entity, such as a Unit's Links or, for a recursive delete, what a Space holds, and those whose references to it it removes, with detach. Grouped by action and entity type. */
+  Alongside?: DeletedAlongside[];
+  /** True when nothing was deleted: the request was a dry run, and this is what it would have done. */
+  DryRun?: boolean;
+  /** The ID of the entity the response is about. */
+  EntityID?: string;
+  /** The type of the entity the response is about. */
+  EntityType?: string;
   /** Error information if the delete operation failed. */
   Error?: ResponseError;
   /** Response message. */
   Message?: string;
+  /** The slug of the entity the response is about, before an archive replaced it. */
+  Slug?: string;
 };
 export type StandardErrorResponse = {
   /** The error: its message, category (Type), HTTP status, details, and structured items. */
@@ -28615,6 +28803,42 @@ export type EntityDocumentEdit = {
   /** The Version that came with the document read. The edit is refused if the entity's Version has changed since. */
   Version: number;
 };
+export type WithheldGuard = {
+  /** The guard key the operation was not cleared for */
+  Key?: string;
+  /** True when the clearance forbade this key with DoesNotExist rather than simply not covering it */
+  Precondition?: boolean;
+  /** The guard value */
+  Value?: string;
+};
+export type GuardDelta = {
+  /** The path whose guards changed; empty for the resource as a whole */
+  Path?: string;
+  /** Inherited guard keys removed */
+  Remove?: string[];
+  /** Guard keys removed that stay with the Unit, not inherited; a restore taking out guards the restored Revision did not have */
+  RemoveLocal?: string[];
+  /** Inherited guard keys added or changed, with their new values */
+  Set?: {
+    [key: string]: string;
+  };
+  /** Guard keys added or changed as guards that stay with the Unit, with their new values; a restore putting back the Unit's own guards */
+  SetLocal?: {
+    [key: string]: string;
+  };
+};
+export type ResourceInfo = {
+  /** Category of configuration element represented in the configuration data; Kubernetes resources are of category Resource, and application configuration files are of category AppConfig */
+  ResourceCategory?: string;
+  /** Name of a resource in the system under management represented in the configuration data; Kubernetes resources are represented in the form <metadata.namespace>/<metadata.name>; not all ToolchainTypes necessarily use '/' as a separator between any scope(s) and name or other client-chosen ID */
+  ResourceName?: string;
+  /** Name of a resource in the system under management represented in the configuration data with generated prefixes and suffixes stripped; empty if nothing to strip */
+  ResourceNameStableCore?: string;
+  /** Name of a resource in the system under management represented in the configuration data, without any uniquifying scope, such as Namespace, Project, Account, Region, etc.; Kubernetes resources are represented in the form <metadata.name> */
+  ResourceNameWithoutScope?: string;
+  /** Type of a resource in the system under management represented in the configuration data; Kubernetes resources are represented in the form <apiVersion>/<kind> (aka group-version-kind) */
+  ResourceType?: string;
+};
 export type MutationType = "Add" | "Delete" | "Update" | "Replace" | "None";
 export type MutationInfo = {
   /** Function index or sequence number corresponding to the change */
@@ -28628,6 +28852,29 @@ export type MutationInfo = {
   /** Removed configuration data if MutationType is Delete and otherwise the new data. Empty on the resource-level entry of a Unit's or Revision's stored MutationSources, which records which Mutation added, replaced or deleted a resource but not its body: read the body from the data of that Mutation's Revision, or of the Revision before it for a Delete */
   Value?: string;
 };
+export type MutationConflict = {
+  /** Explanation the Reason alone cannot carry, such as the error text of a failed replay */
+  Details?: string;
+  /** For Guarded: the guard the operation's clearance did not cover */
+  Guard?: WithheldGuard;
+  /** For GuardWithheld: the guard change that did not propagate */
+  GuardChange?: GuardDelta;
+  /** For Guarded and GuardWithheld: every guard the operation's clearance did not cover, those it forbade with DoesNotExist first and then in key order. Guard is the first of them. */
+  Guards?: WithheldGuard[];
+  /** Path of the mutation; empty for resource-level conflicts */
+  Path?: string;
+  /** Why the mutation was dropped */
+  Reason?: string;
+  /** Resource the mutation applied to */
+  Resource?: ResourceInfo;
+  /** The dropped source-side mutation. Its Index is the MutationNum of the Mutation that made the change: of the unit UnitID names, or of this unit when UnitID is not set; 0 when unknown */
+  Source?: MutationInfo;
+  /** The target-side mutation that caused the drop, when applicable (Subtracted, DeleteShadowed) */
+  Target?: MutationInfo;
+  /** ID of the other unit involved in the conflict (upstream for upgrade/merge, link target for resolve) */
+  UnitID?: string;
+};
+export type MutationConflictList = MutationConflict[];
 export type MergeKeyValue = {
   Key?: string;
   Value?: string;
@@ -28665,18 +28912,6 @@ export type PathChange = {
   ToDataType?: string;
   /** The value on the To side: a scalar's text, or a YAML block for a map or array. For an unchanged path, the value on both sides */
   ToValue?: string;
-};
-export type ResourceInfo = {
-  /** Category of configuration element represented in the configuration data; Kubernetes resources are of category Resource, and application configuration files are of category AppConfig */
-  ResourceCategory?: string;
-  /** Name of a resource in the system under management represented in the configuration data; Kubernetes resources are represented in the form <metadata.namespace>/<metadata.name>; not all ToolchainTypes necessarily use '/' as a separator between any scope(s) and name or other client-chosen ID */
-  ResourceName?: string;
-  /** Name of a resource in the system under management represented in the configuration data with generated prefixes and suffixes stripped; empty if nothing to strip */
-  ResourceNameStableCore?: string;
-  /** Name of a resource in the system under management represented in the configuration data, without any uniquifying scope, such as Namespace, Project, Account, Region, etc.; Kubernetes resources are represented in the form <metadata.name> */
-  ResourceNameWithoutScope?: string;
-  /** Type of a resource in the system under management represented in the configuration data; Kubernetes resources are represented in the form <apiVersion>/<kind> (aka group-version-kind) */
-  ResourceType?: string;
 };
 export type ResourceDiff = {
   /** For an Add, the To side's MutationSources entry for the resource, which says what added it; returned when include names Attribution */
@@ -28733,6 +28968,8 @@ export type ResourceMutationList = ResourceMutation[];
 export type DemoteUnitResult = {
   /** Restore, Mark, or Unchanged. */
   Action?: string;
+  /** Paths the restore withheld, or on a dry run would withhold, because a guard its clearance did not cover holds them. */
+  Conflicts?: MutationConflictList;
   /** The same change path by path, with the values on both sides. Returned when include names Diff. */
   Diff?: ConfigDiff;
   /** The first Revision after the change that restoring drops, when the head had moved past where the change arrived. */
@@ -28742,6 +28979,8 @@ export type DemoteUnitResult = {
   /** The Revision the change arrived at. */
   EndRevisionNum?: number;
   Error?: ResponseError;
+  /** The Unit's head Revision after the restore. Absent on a dry run, and for a Unit the demotion did not write. */
+  HeadRevisionNum?: number;
   /** What the restore changed, or on a dry run would change. Returned when include names Mutations. */
   Mutations?: ResourceMutationList;
   PreviousHeadMutationNum?: number;
@@ -28900,53 +29139,6 @@ export type FunctionSignature = {
   /** Last parameter may be repeated */
   VarArgs?: boolean;
 };
-export type WithheldGuard = {
-  /** The guard key the operation was not cleared for */
-  Key?: string;
-  /** True when the clearance forbade this key with DoesNotExist rather than simply not covering it */
-  Precondition?: boolean;
-  /** The guard value */
-  Value?: string;
-};
-export type GuardDelta = {
-  /** The path whose guards changed; empty for the resource as a whole */
-  Path?: string;
-  /** Inherited guard keys removed */
-  Remove?: string[];
-  /** Guard keys removed that stay with the Unit, not inherited; a restore taking out guards the restored Revision did not have */
-  RemoveLocal?: string[];
-  /** Inherited guard keys added or changed, with their new values */
-  Set?: {
-    [key: string]: string;
-  };
-  /** Guard keys added or changed as guards that stay with the Unit, with their new values; a restore putting back the Unit's own guards */
-  SetLocal?: {
-    [key: string]: string;
-  };
-};
-export type MutationConflict = {
-  /** Explanation the Reason alone cannot carry, such as the error text of a failed replay */
-  Details?: string;
-  /** For Guarded: the guard the operation's clearance did not cover */
-  Guard?: WithheldGuard;
-  /** For GuardWithheld: the guard change that did not propagate */
-  GuardChange?: GuardDelta;
-  /** For Guarded and GuardWithheld: every guard the operation's clearance did not cover, those it forbade with DoesNotExist first and then in key order. Guard is the first of them. */
-  Guards?: WithheldGuard[];
-  /** Path of the mutation; empty for resource-level conflicts */
-  Path?: string;
-  /** Why the mutation was dropped */
-  Reason?: string;
-  /** Resource the mutation applied to */
-  Resource?: ResourceInfo;
-  /** The dropped source-side mutation. Its Index is the MutationNum of the Mutation that made the change: of the unit UnitID names, or of this unit when UnitID is not set; 0 when unknown */
-  Source?: MutationInfo;
-  /** The target-side mutation that caused the drop, when applicable (Subtracted, DeleteShadowed) */
-  Target?: MutationInfo;
-  /** ID of the other unit involved in the conflict (upstream for upgrade/merge, link target for resolve) */
-  UnitID?: string;
-};
-export type MutationConflictList = MutationConflict[];
 export type FunctionInvocationsResponse = {
   /** The resulting configuration data; present only when the invocation changed it */
   ConfigData?: string;
@@ -28960,6 +29152,8 @@ export type FunctionInvocationsResponse = {
   Error?: ResponseError;
   /** Functions produced new mutations (of type other than None) */
   HasNewMutations?: boolean;
+  /** The Unit's head Revision after the write the invocation made. Absent on a dry run, and when the invocation did not write the Unit. */
+  HeadRevisionNum?: number;
   /** List of mutations in the same order as the resources in ConfigData */
   Mutations?: ResourceMutationList;
   /** List of function invocation indices that resulted in mutations */
@@ -31293,6 +31487,100 @@ export type CommandRunRefusal = {
   /** Why the run was refused, as a code: CommandNotDeclared, CommandDeclaredByMany or ChannelDoesNotDeclare. */
   Reason?: string;
 };
+export type ReleaseUpstreamChange = {
+  /** The upstream Revision the merge had taken before. Absent for a clone, which takes the upstream's configuration whole: its Revisions are not listed. */
+  FromRevisionNum?: number;
+  /** How many upstream Revisions the merge brought in that are not listed because the caller cannot view the upstream Unit. */
+  HiddenRevisions?: number;
+  /** The upstream Unit's Revisions after FromRevisionNum up to ToRevisionNum, oldest first. Absent for a clone, beyond upstream_depth, and for a Unit the caller cannot view, which HiddenRevisions counts. */
+  Revisions?: ReleaseRevision[];
+  /** The Space of the upstream Unit. */
+  SpaceID?: string;
+  /** The upstream Revision the merge took. */
+  ToRevisionNum?: number;
+  /** The upstream Unit, which Names names. */
+  UnitID?: string;
+};
+export type ReleaseRevision = {
+  /** True for a Revision the server derived rather than anyone authoring it: a Trigger's edit or a Link's resolve. */
+  Automated?: boolean;
+  /** The ChangeOrders the Revision belongs to. */
+  ChangeOrderIDs?: Uuid[];
+  /** The ChangeSet the Revision belongs to, if any. */
+  ChangeSetID?: string;
+  /** When the Revision was made. */
+  CreatedAt?: string;
+  /** The Revision's change description. */
+  Description?: string;
+  /** The Revision. */
+  RevisionID?: string;
+  /** The Revision's number. */
+  RevisionNum?: number;
+  /** The operation that made the Revision, such as UpdateUnit, UpgradeUnit or Resolve. */
+  Source?: string;
+  /** True for an authored Revision made without a change description, whose Description is the one the server records in its place, such as its Source or the functions an invocation ran. */
+  Undescribed?: boolean;
+  /** For a Revision that merged from an upstream Unit -- an upgrade or a promotion -- the upstream Revisions it brought in, each followed upstream in turn, up to upstream_depth Units. */
+  Upstream?: ReleaseUpstreamChange[];
+  /** The User-Agent of the request that made the Revision, which says whether an agent made it. */
+  UserAgent?: string;
+  /** The user who made the Revision; absent for one no user made. */
+  UserID?: string;
+};
+export type ReleaseUnitChange = {
+  /** How the Release changes the Unit: Added, Changed, Emptied or Removed. */
+  Change?: "Added" | "Changed" | "Emptied" | "Removed";
+  /** The Revision the previous Release bundled. Absent for an Added Unit, and for a Unit since deleted whose file does not record it. */
+  FromRevisionNum?: number;
+  /** The Unit's Revisions after FromRevisionNum up to ToRevisionNum, oldest first, leaving out the empty Revision a Unit starts with. Absent for a Unit since deleted, whose Revisions went with it. */
+  Revisions?: ReleaseRevision[];
+  /** The Revision the Release bundles. Absent for a Removed Unit, and for a Unit since deleted whose file does not record it. */
+  ToRevisionNum?: number;
+  /** The Unit. Absent for a Unit since deleted, which UnitSlug names as the bundles did. */
+  UnitID?: string;
+  /** The Unit's slug. */
+  UnitSlug?: string;
+};
+export type ReleaseChanges = {
+  /** The ChangeOrder the Release was published for, first, and the ChangeOrders the listed Revisions belong to, upstream Revisions included, that the caller can view. */
+  ChangeOrders?: ChangeOrder[];
+  /** The ChangeSets the listed Revisions belong to, upstream Revisions included, that the caller can view. */
+  ChangeSets?: ChangeSet[];
+  /** How many Units whose bundled Revision differs the caller cannot view. */
+  HiddenUnits?: number;
+  /** Names of the entities the report refers to by ID alone: each upstream Unit as space/slug, the Space of each ChangeSet and ChangeOrder by slug, the Releases' Target by slug, and each user by username. */
+  Names?: {
+    [key: string]: string;
+  };
+  /** The Release it is compared with: by default the latest earlier published Release of the same Target, or the one since names. Absent for the first Release of the Target, whose Units are all Added. */
+  PreviousRelease?: Release;
+  /** The Release whose changes are reported. */
+  Release?: Release;
+  /** Each Unit whose bundled Revision differs between the two Releases, by slug. A Unit the caller cannot view is not listed, and is counted in HiddenUnits. */
+  Units?: ReleaseUnitChange[];
+  /** How many Units since deleted that the Release or the previous one bundled, and that the bundles do not tell apart from the files of Units that still exist, so that they are not listed. A Unit since deleted is otherwise listed by the slug the bundles have for it, with no UnitID and no Revisions, which went with it. */
+  UnnamedDeletedUnits?: number;
+};
+export type ReleaseChangesRead = {
+  /** The ChangeOrder the Release was published for, first, and the ChangeOrders the listed Revisions belong to, upstream Revisions included, that the caller can view. */
+  ChangeOrders?: ChangeOrderRead[];
+  /** The ChangeSets the listed Revisions belong to, upstream Revisions included, that the caller can view. */
+  ChangeSets?: ChangeSetRead[];
+  /** How many Units whose bundled Revision differs the caller cannot view. */
+  HiddenUnits?: number;
+  /** Names of the entities the report refers to by ID alone: each upstream Unit as space/slug, the Space of each ChangeSet and ChangeOrder by slug, the Releases' Target by slug, and each user by username. */
+  Names?: {
+    [key: string]: string;
+  };
+  /** The Release it is compared with: by default the latest earlier published Release of the same Target, or the one since names. Absent for the first Release of the Target, whose Units are all Added. */
+  PreviousRelease?: ReleaseRead;
+  /** The Release whose changes are reported. */
+  Release?: ReleaseRead;
+  /** Each Unit whose bundled Revision differs between the two Releases, by slug. A Unit the caller cannot view is not listed, and is counted in HiddenUnits. */
+  Units?: ReleaseUnitChange[];
+  /** How many Units since deleted that the Release or the previous one bundled, and that the bundles do not tell apart from the files of Units that still exist, so that they are not listed. A Unit since deleted is otherwise listed by the slug the bundles have for it, with no UnitID and no Revisions, which went with it. */
+  UnnamedDeletedUnits?: number;
+};
 export type ReleaseHeldBackUnit = {
   /** The ChangeSet the Unit's head Revision is partway through. */
   ChangeSetID?: string;
@@ -31308,6 +31596,8 @@ export type ReleaseHeldBackUnit = {
   UnitSlug?: string;
 };
 export type ReleasePublishResponse = {
+  /** What the Release ships compared with the latest earlier published Release of the same Target, as GetReleaseChanges reports it; returned with include=Changes. On a dry run, what a publish would ship. Absent when no Release was created. */
+  Changes?: ReleaseChanges;
   /** Why the Release was not published. */
   Error?: ResponseError;
   /** For a change order, each ReleasePrerequisite of the stage the Space belongs to, evaluated over the Revisions the Release bundles, whether or not it holds. */
@@ -31320,6 +31610,8 @@ export type ReleasePublishResponse = {
   Release?: Release;
 };
 export type ReleasePublishResponseRead = {
+  /** What the Release ships compared with the latest earlier published Release of the same Target, as GetReleaseChanges reports it; returned with include=Changes. On a dry run, what a publish would ship. Absent when no Release was created. */
+  Changes?: ReleaseChangesRead;
   /** Why the Release was not published. */
   Error?: ResponseError;
   /** For a change order, each ReleasePrerequisite of the stage the Space belongs to, evaluated over the Revisions the Release bundles, whether or not it holds. */
@@ -32379,6 +32671,8 @@ export type UploadUnitResult = {
   /** For a BackingUnit, what became of the entity its document describes. */
   Entity?: UploadEntityResult;
   Error?: ResponseError;
+  /** The Unit's head Revision: the one the write made, or for a Unit the upload did not write, the one it was at. Absent for a Unit a dry run would create. */
+  HeadRevisionNum?: number;
   /** What the write changed, or on a dry run would change: the entries of the Unit's MutationSources it produced. Returned when include names Mutations. */
   Mutations?: ResourceMutationList;
   /** For an AppConfig Unit, why its rendering (the render Invocation, the placeholder Unit it renders into, and the Link carrying the rendering) could not be set up. The Unit itself was not refused: Error is set when it was. */
@@ -32856,6 +33150,8 @@ export const {
   useLazyGetExtendedReleaseQuery,
   usePatchReleaseMutation,
   useUpdateReleaseMutation,
+  useGetReleaseChangesQuery,
+  useLazyGetReleaseChangesQuery,
   useDownloadReleaseDataQuery,
   useLazyDownloadReleaseDataQuery,
   useUnarchiveReleaseMutation,

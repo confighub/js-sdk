@@ -7,6 +7,56 @@ version; `X.Y` names the ConfigHub API the packages were generated against (see 
 GitHub release's notes. An "API spec" entry is a re-pin to a new ConfigHub release and
 lists what the generated surface gained or lost.
 
+## 0.11.31 — 2026-12-05
+
+### API
+
+Compared with ConfigHub `v0.11.30`:
+
+#### Added (57)
+
+- path `/space/{space_id}/release/{release_id}/changes`
+- parameter `dry_run` on `DELETE /_component`
+- parameter `dry_run` on `DELETE /_service_account`
+- parameter `dry_run` on `DELETE /_space`
+- parameter `dry_run` on `DELETE /attribute`
+- parameter `dry_run` on `DELETE /change_order`
+- parameter `dry_run` on `DELETE /change_set`
+- parameter `dry_run` on `DELETE /change_workflow`
+- parameter `dry_run` on `DELETE /channel`
+- parameter `dry_run` on `DELETE /component/{component_id}`
+- parameter `dry_run` on `DELETE /filter`
+- parameter `dry_run` on `DELETE /invocation`
+- parameter `dry_run` on `DELETE /link`
+- parameter `dry_run` on `DELETE /review_comment`
+- parameter `dry_run` on `DELETE /service_account/{service_account_id}`
+- parameter `dry_run` on `DELETE /service_account/{service_account_id}/user_key/{user_key_id}`
+- parameter `dry_run` on `DELETE /service_account/{service_account_id}/user_token/{user_token_id}`
+- parameter `dry_run` on `DELETE /space/{space_id}`
+- parameter `dry_run` on `DELETE /space/{space_id}/attribute/{attribute_id}`
+- parameter `dry_run` on `DELETE /space/{space_id}/change_order/{change_order_id}`
+- parameter `dry_run` on `DELETE /space/{space_id}/change_set/{change_set_id}`
+- parameter `dry_run` on `DELETE /space/{space_id}/change_workflow/{change_workflow_id}`
+- parameter `dry_run` on `DELETE /space/{space_id}/channel/{channel_id}`
+- parameter `dry_run` on `DELETE /space/{space_id}/filter/{filter_id}`
+- parameter `dry_run` on `DELETE /space/{space_id}/invocation/{invocation_id}`
+- parameter `dry_run` on `DELETE /space/{space_id}/link/{link_id}`
+- parameter `include` on `POST /space/{space_id}/release`
+- parameter `upstream` on `POST /space/{space_id}/release`
+- parameter `upstream_depth` on `POST /space/{space_id}/release`
+- parameter `dry_run` on `DELETE /space/{space_id}/release/{release_id}`
+- parameter `dry_run` on `DELETE /space/{space_id}/tag/{tag_id}`
+- parameter `dry_run` on `DELETE /space/{space_id}/target/{target_id}`
+- parameter `dry_run` on `DELETE /space/{space_id}/trigger/{trigger_id}`
+- parameter `dry_run` on `DELETE /space/{space_id}/unit/{unit_id}`
+- parameter `dry_run` on `DELETE /space/{space_id}/unit/{unit_id}/review_comment/{review_comment_id}`
+- parameter `dry_run` on `DELETE /space/{space_id}/view/{view_id}`
+- parameter `dry_run` on `DELETE /tag`
+- parameter `dry_run` on `DELETE /target`
+- parameter `dry_run` on `DELETE /trigger`
+- parameter `dry_run` on `DELETE /unit`
+- …and 17 more
+
 ## 0.11.30 — 2026-12-04
 
 ### API
