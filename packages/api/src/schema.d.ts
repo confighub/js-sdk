@@ -8260,7 +8260,7 @@ export interface components {
             LinkID?: string;
             /** @description Why the Link was skipped or orphaned, in words. */
             Message?: string;
-            /** @description Adopted for an Unchanged Link, TargetUnitMissing for a Skip, or UpstreamLinkDeleted for an Orphaned one. */
+            /** @description Adopted for an Unchanged Link, TargetUnitMissing for a Skip, or UpstreamLinkDeleted for an Orphaned one; Deferred for a Create whose Unit a Resumable request has not yet cloned. */
             Reason?: string;
             Slug?: string;
             ToSpaceSlug?: string;
@@ -8300,6 +8300,8 @@ export interface components {
             ForceReason?: string;
             /** @description Reasons to record on the paths each Unit write changes. A later operation must be cleared for them before overwriting those paths. Clearance must cover them, since a write is withheld by guards it is not cleared for, its own included. */
             Guards?: components["schemas"]["GuardStamp"];
+            /** @description Also clone the upstream Units the Space does not track yet that are hidden for these HiddenReasons, comma-separated, or for any reason but Archived with *, as include_hidden does when a variant is created. Without it no hidden upstream Unit is cloned. A hidden Unit the Space already tracks is promoted either way, and archived Units and ConfigHub/YAML Units are never cloned. */
+            IncludeHidden?: string;
             /**
              * @description With a ChangeOrder, what to do for a Unit whose last merged upstream Revision is before the ChangeOrder's start there -- typically because a Link in the upstream Space, such as a TransformPaths Link, wrote Revisions after the Unit last merged. Include merges those Revisions first, as Revisions of their own that do not carry the ChangeOrder, and then the ChangeOrder's range; Skip merges only the ChangeOrder's range, as though the Unit had already merged as far as its start, and those Revisions do not arrive later; Error refuses, naming the Revisions; All merges them as Include does, and also marks every Unit in the Space the change does not change at its head, so the next promotion brings it up to this Space; Defer merges only the ChangeOrder's range and leaves those Revisions pending, to be taken or skipped later, which is out-of-order promotion. Defaults to the ChangeOrder's PriorRevisions, or Include. A Unit that has merged past the ChangeOrder's start takes what of the change its Link has not merged -- the rest of a promotion that stopped partway and was finished by hand, say -- and is marked when it has it all. The Units' MergeSelections list, on a dry run too, the skips the promotion overrides, since it takes the skipped Revisions of the ChangeOrder's range, and with Defer the pending Revisions before the start that wrote some of the same paths. Refused with an Insert, Upsert, or TransformPaths ChangeOrder, whose Links read their sources as they are at its end rather than merging a range.
              * @enum {string}
@@ -8307,6 +8309,8 @@ export interface components {
             PriorRevisions?: PromoteRequestPriorRevisions;
             /** @description Deprecated: use Guards, as {"Override":"Upstream"}, with a Clearance admitting it. Records each Unit's Override guard on the paths its writes change -- Override=Upstream for a Unit with an upstream Unit, Override=External for one without -- with the clearance to write over one. Accepted only for an Invoke ChangeOrder and for one that follows Insert, Upsert, or TransformPaths Links: refused for a promotion that merges, which the guard holds paths against. */
             Protect?: boolean;
+            /** @description Stop writing in time to return the response before the server's request deadline, and report what was not written as Deferred with Incomplete set. What was written is kept: send the same request again, without ExpectedPlan, which no longer matches, until Incomplete is false. Without it, the promotion writes everything, however long that takes. */
+            Resumable?: boolean;
             /** @description The upstream revisions to take instead of everything each upstream has reached: cherry-picking. Each entry is as an entry of an upgrade's merge_revisions -- a revision, which names that revision, or for a ChangeSet or ChangeOrder its revisions, or a range <from>..<to> -- resolved on each Unit's upstream Unit, where an entry naming nothing it carries names nothing. A revision number is refused, alone or at either end of a range, since each Unit numbers its own. A Unit whose upstream the entries name nothing of that it has not merged is Unchanged, NotSelected. Each Unit's UpgradeUnit Link records what it took. Cannot be used with ChangeOrderID. */
             Revisions?: string[];
             /**
@@ -8344,6 +8348,8 @@ export interface components {
             Error?: components["schemas"]["ResponseError"];
             /** @description When Complete, the gates of the ChangeWorkflow's Final, evaluated over each Space of the last Stage. The ChangeOrder's Stage becomes Completed once they all hold. */
             Final?: components["schemas"]["PromoteGateResult"][];
+            /** @description A Resumable request ran out of time: the Units and Spaces it did not write have the Reason Deferred. Send the same request again to continue. */
+            Incomplete?: boolean;
             /** @description Digest of the planned actions. Send it as ExpectedPlan to apply exactly this plan. */
             Plan?: string;
             /** @description In the order they were, or would be, promoted: a Space after any selected Space it takes from. */
@@ -8360,7 +8366,7 @@ export interface components {
             Message?: string;
             /** @description A dry run previewed this Space against its upstream as it is now, although the same request promotes that upstream first. */
             PreviewedAgainstCurrentUpstream?: boolean;
-            /** @description Why the Space was Skipped or Blocked, as a code: Origin, NotInScope, UpstreamPromotedFirst, or UpstreamFailed. */
+            /** @description Why the Space was Skipped or Blocked, as a code: Origin, NotInScope, UpstreamPromotedFirst, or UpstreamFailed; or, for a Space to Promote, Deferred when a Resumable request ran out of time before finishing its writes. */
             Reason?: string;
             /**
              * Format: uuid
@@ -8409,7 +8415,7 @@ export interface components {
             PreviousHeadMutationNum?: number;
             /** Format: int64 */
             PreviousHeadRevisionNum?: number;
-            /** @description For Skip and Unchanged: NotCovered, CreatedAfterChangeOrder, AlreadyTaken, NotChanged when the change does not change the Unit, CreatedInSpace when the Unit was created in this Space rather than cloned into it, or NotSelected when the Revisions named name nothing of its upstream it has not merged, or nothing but Revisions its Link declined, or EndRevision names no revision of its upstream. A Unit in the Space that the change does not change is marked once the Space's writes are done, with both Tags on the Revision the ChangeOrder's PriorRevisions names. For an applied Upgrade or Resolve: NoChange, when the Unit already held the change, so no Revision was made and the ChangeOrder's Tags mark its head. */
+            /** @description For Skip and Unchanged: NotCovered, CreatedAfterChangeOrder, AlreadyTaken, NotChanged when the change does not change the Unit, CreatedInSpace when the Unit was created in this Space rather than cloned into it, or NotSelected when the Revisions named name nothing of its upstream it has not merged, or nothing but Revisions its Link declined, or EndRevision names no revision of its upstream. A Unit in the Space that the change does not change is marked once the Space's writes are done, with both Tags on the Revision the ChangeOrder's PriorRevisions names. For an applied Upgrade or Resolve: NoChange, when the Unit already held the change, so no Revision was made and the ChangeOrder's Tags mark its head. For any action, Deferred when a Resumable request ran out of time before writing the Unit. */
             Reason?: string;
             Slug?: string;
             /**
