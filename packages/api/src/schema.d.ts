@@ -10099,7 +10099,7 @@ export interface components {
              * @example 248df4b7-aa70-47b8-a036-33ac447e668d
              */
             readonly TargetID?: string;
-            /** @description ToolchainType specifies the type of toolchain for this unit. Possible values include "Kubernetes/YAML", "AppConfig/Properties", "AppConfig/YAML", "AppConfig/TOML", "AppConfig/INI", "AppConfig/JSON", "AppConfig/Env", "AppConfig/Text", "ConfigHub/YAML". */
+            /** @description ToolchainType specifies the type of toolchain for this unit. Possible values include "Kubernetes/YAML", "AppConfig/Properties", "AppConfig/YAML", "AppConfig/TOML", "AppConfig/INI", "AppConfig/JSON", "AppConfig/Env", "AppConfig/Text", "ConfigHub/YAML". It cannot be changed once the Unit is created. */
             ToolchainType: string;
             /**
              * Format: uuid
@@ -10517,7 +10517,7 @@ export interface components {
             Name?: string;
             /** @description Set when CreateNamespace was asked for but the bundle already carried the release Namespace. */
             NamespaceCollision?: components["schemas"]["UploadNamespaceCollision"];
-            /** @description Secret resources dropped from the bundle, as Kind/namespace/name. Secrets are never uploaded. */
+            /** @description Secret resources dropped from the bundle, as Kind/namespace/name: those with an entry in data or stringData, which are never uploaded. A Secret with neither is uploaded like any other resource. */
             SkippedSecrets?: string[];
             SourceName?: string;
             Spaces?: components["schemas"]["UploadSpaceResult"][];
@@ -53101,7 +53101,7 @@ export interface operations {
                     } | null;
                     /** @description Unique URL-safe identifier for the entity. */
                     Slug?: string | null;
-                    /** @description ToolchainType specifies the type of toolchain for this unit. Possible values include "Kubernetes/YAML", "AppConfig/Properties", "AppConfig/YAML", "AppConfig/TOML", "AppConfig/INI", "AppConfig/JSON", "AppConfig/Env", "AppConfig/Text", "ConfigHub/YAML". */
+                    /** @description ToolchainType specifies the type of toolchain for this unit. Possible values include "Kubernetes/YAML", "AppConfig/Properties", "AppConfig/YAML", "AppConfig/TOML", "AppConfig/INI", "AppConfig/JSON", "AppConfig/Env", "AppConfig/Text", "ConfigHub/YAML". It cannot be changed once the Unit is created. */
                     ToolchainType?: string | null;
                     Unreleasable?: boolean | null;
                     /** @description An entity-specific sequence number used for optimistic concurrency control. The value read must be sent in calls to Update. */
@@ -62726,7 +62726,7 @@ export interface operations {
                     } | null;
                     /** @description Unique URL-safe identifier for the entity. */
                     Slug?: string | null;
-                    /** @description ToolchainType specifies the type of toolchain for this unit. Possible values include "Kubernetes/YAML", "AppConfig/Properties", "AppConfig/YAML", "AppConfig/TOML", "AppConfig/INI", "AppConfig/JSON", "AppConfig/Env", "AppConfig/Text", "ConfigHub/YAML". */
+                    /** @description ToolchainType specifies the type of toolchain for this unit. Possible values include "Kubernetes/YAML", "AppConfig/Properties", "AppConfig/YAML", "AppConfig/TOML", "AppConfig/INI", "AppConfig/JSON", "AppConfig/Env", "AppConfig/Text", "ConfigHub/YAML". It cannot be changed once the Unit is created. */
                     ToolchainType?: string | null;
                     Unreleasable?: boolean | null;
                     /** @description An entity-specific sequence number used for optimistic concurrency control. The value read must be sent in calls to Update. */
@@ -63338,7 +63338,7 @@ export interface operations {
                     } | null;
                     /** @description Unique URL-safe identifier for the entity. */
                     Slug?: string | null;
-                    /** @description ToolchainType specifies the type of toolchain for this unit. Possible values include "Kubernetes/YAML", "AppConfig/Properties", "AppConfig/YAML", "AppConfig/TOML", "AppConfig/INI", "AppConfig/JSON", "AppConfig/Env", "AppConfig/Text", "ConfigHub/YAML". */
+                    /** @description ToolchainType specifies the type of toolchain for this unit. Possible values include "Kubernetes/YAML", "AppConfig/Properties", "AppConfig/YAML", "AppConfig/TOML", "AppConfig/INI", "AppConfig/JSON", "AppConfig/Env", "AppConfig/Text", "ConfigHub/YAML". It cannot be changed once the Unit is created. */
                     ToolchainType?: string | null;
                     Unreleasable?: boolean | null;
                     /** @description An entity-specific sequence number used for optimistic concurrency control. The value read must be sent in calls to Update. */
