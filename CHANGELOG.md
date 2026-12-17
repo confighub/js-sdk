@@ -7,6 +7,26 @@ version; `X.Y` names the ConfigHub API the packages were generated against (see 
 GitHub release's notes. An "API spec" entry is a re-pin to a new ConfigHub release and
 lists what the generated surface gained or lost.
 
+## 0.11.43 — 2026-12-17
+
+### API
+
+Compared with ConfigHub `v0.11.42`:
+
+#### Removed (6), breaking for code typed against them
+
+- schema `BlameConflictDismissal`
+- field `BlameField.ConflictDismissals`
+- field `UnitConflictsRequest.Permanent`
+- field `UnitConflictsResponse.Recorded`
+- field `UnitConflictsResponse.Removed`
+- field `UnitPathReport.ConflictDismissals`
+
+#### Added (2)
+
+- field `UnarchiveResponse.ClearedUpstreamLinkID`
+- field `UploadRequest.Replace`
+
 ## 0.11.42 — 2026-12-15
 
 ### API

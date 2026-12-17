@@ -4877,7 +4877,7 @@ export interface components {
             AttributeName?: string;
             /** @description DataType of the bound value */
             DataType?: string;
-            /** @description Identifies a binding within its Link's ManualBindings, so that a merge of two versions of the Link matches bindings by Key rather than by position. Optional, and unique within the list when present. Letters, digits, '-' and '_', starting with a letter or digit; at most 128 characters. */
+            /** @description Identifies a binding within its Link's ManualBindings, so that a merge of two versions of the Link matches bindings by Key rather than by position. Unique within the list. Left out, the server derives one from the resource and path the binding writes (NeededResource and NeededPath). Letters, digits, '-' and '_', starting with a letter or digit; at most 128 characters. */
             Key?: string;
             /** @description Resolved path within the needed resource */
             NeededPath?: string;
@@ -4897,30 +4897,18 @@ export interface components {
             /** @description The comment at the end of the field's line. */
             Line?: string;
         };
-        BlameConflictDismissal: {
-            /** @description For a dismissal of what one guard withheld, the guard's key. */
-            Guard?: string;
-            /** @description The guard's value; empty for any value. */
-            GuardValue?: string;
-            /** @description Where the dismissal is recorded: a path, which may name any list element or map key with *, or empty for the resource as a whole. */
-            Path?: string;
-            /** @description The reason of the conflicts dismissed. */
-            Reason?: string;
-        };
         BlameField: {
             /** @description True for a field the unit does not have, listed because a conflict names it: a merge could not find the path, or the resource, to make an upstream change to. It has no value and no history. */
             Absent?: boolean;
             /** @description The changes that put the value here, from this unit out to where it was set, following each merge and Link resolve upstream. The last is the answer. */
             Chain?: components["schemas"]["BlameOrigin"][];
-            /** @description The conflict dismissals recorded for this row: at the field's path or by a pattern naming it, or, on the row about a resource as a whole, on the resource. The unit's path report lists every dismissal covering the field, its resource's included. */
-            ConflictDismissals?: components["schemas"]["BlameConflictDismissal"][];
             /** @description The unit's outstanding conflicts about the field: upstream changes to it a merge or resolve dropped. */
             Conflicts?: components["schemas"]["MutationConflict"][];
             /** @description True for a field, or a resource, that the unit does not have because a change deleted it: the unit's record still names the deletion. It has no value; its chain is the change that deleted it, and Guards says whether a merge leaves it deleted. */
             Deleted?: boolean;
             /** @description The unit's Link findings about the field: what a Link's resolve could not do here. */
             Findings?: components["schemas"]["LinkFinding"][];
-            /** @description What there is to know about the field, one code each: Protected, Guarded, Conflict, ConflictDismissed, Absent, Deleted, Finding, ValidationError, ValidationWarning, Upgraded, SetByLink, SetByTrigger, ChangeOrder, Unreleased, Needed and Provided. */
+            /** @description What there is to know about the field, one code each: Protected, Guarded, Conflict, Absent, Deleted, Finding, ValidationError, ValidationWarning, Upgraded, SetByLink, SetByTrigger, ChangeOrder, Unreleased, Needed and Provided. */
             Flags?: string[];
             /** @description The guards on the field: its own, its ancestors' and its resource's, which an operation writing here has to be cleared for. */
             Guards?: {
@@ -7971,7 +7959,7 @@ export interface components {
             Patch?: string;
             /** @description In the protection argument of the patch-mutations and reset functions, that the operation must leave the path alone. On a Unit's stored MutationSources, deprecated and no longer read: a local override a merge must not overwrite is an Override guard, in the Unit's PathAnnotations. True on paths stored as local overrides before that */
             Protected?: boolean;
-            /** @description Removed configuration data if MutationType is Delete and otherwise the new data. Empty on the resource-level entry of a Unit's or Revision's stored MutationSources, which records which Mutation added, replaced or deleted a resource but not its body: read the body from the data of that Mutation's Revision, or of the Revision before it for a Delete */
+            /** @description Removed configuration data if MutationType is Delete and otherwise the new data. Empty on the resource-level entry of a Unit's or Revision's stored MutationSources, which records which Mutation added, replaced or deleted a resource, or, as an Update, which push of an external source took over a resource that was already there, but not its body: read the body from the data of that Mutation's Revision, or of the Revision before it for a Delete */
             Value?: string;
         };
         MutationMap: {
@@ -8101,7 +8089,7 @@ export interface components {
         ParameterizedFunction: {
             /** @description Mutating function invocation to run on the downstream Unit. Functions served on a Channel are not supported. */
             FunctionInvocation?: components["schemas"]["FunctionInvocation"];
-            /** @description Identifies the entry within DownstreamSetters, so that a merge of two versions of the Link matches entries by Key rather than by position. Optional, and unique within the list when present. Letters, digits, '-' and '_', starting with a letter or digit; at most 128 characters. */
+            /** @description Identifies the entry within DownstreamSetters, so that a merge of two versions of the Link matches entries by Key rather than by position. Unique within the list. Left out, the server derives one from the function's name. Letters, digits, '-' and '_', starting with a letter or digit; at most 128 characters. */
             Key?: string;
             /** @description Names of upstream values whose values are exposed to string-argument template expansion. Each entry must match a Name in UpstreamPaths or UpstreamGetters. */
             Parameters?: string[];
@@ -8153,7 +8141,7 @@ export interface components {
             Evaluator?: string;
             /** @description Go template or CEL expression that evaluates to the value to write. Parameters and FunctionContext fields are in scope. */
             Expression?: string;
-            /** @description Identifies the entry within DownstreamPaths, so that a merge of two versions of the Link matches entries by Key rather than by position. Optional, and unique within the list when present. Letters, digits, '-' and '_', starting with a letter or digit; at most 128 characters. */
+            /** @description Identifies the entry within DownstreamPaths, so that a merge of two versions of the Link matches entries by Key rather than by position. Unique within the list. Left out, the server derives one from the resource and Path the entry writes. Letters, digits, '-' and '_', starting with a letter or digit; at most 128 characters. */
             Key?: string;
             /** @description Names of upstream values referenced by Expression. Each entry must be a legal identifier and must match a Name in UpstreamPaths or UpstreamGetters. */
             Parameters?: string[];
@@ -9768,11 +9756,11 @@ export interface components {
              * @example 248df4b7-aa70-47b8-a036-33ac447e668d
              */
             OrganizationID?: string;
-            /** @description Other Units to pass to the trigger's function as OtherData, by the key the function reads each under, such as policy for vet-validating-admission-policy. Each Unit's head data is passed, and a change to it re-runs the trigger on the Units it applies to. A Unit named here cannot be deleted while the trigger names it. Naming a Unit requires Use permission on it. Empty on a trigger that references an Invocation, which takes the Invocation's. */
+            /** @description Other Units to pass to the trigger's function as OtherData, by the key the function reads each under, such as policy for vet-validating-admission-policy. Each Unit's head data is passed, and a change to it re-runs the trigger on the Units it applies to; a Release trigger is passed each Unit as it was last released, or as the Release bundles it. A Unit named here cannot be deleted while the trigger names it. Naming a Unit requires Use permission on it. Empty on a trigger that references an Invocation, which takes the Invocation's. */
             OtherUnitIDs?: {
                 [key: string]: components["schemas"]["UUID"];
             };
-            /** @description Selections of other Units to pass to the trigger's function as OtherData, by the key the function reads them under. Each Space and Target that selects the trigger evaluates them when it evaluates its triggers -- when it is created, when its WhereTrigger or TriggerFilterID changes, and on refresh_triggers -- and records the Units each picked in its TriggerOtherUnitIDs. A change to the data of a Unit recorded re-runs the trigger on the Units it applies to there, and a Unit recorded can be deleted, which removes it from the record and re-runs the trigger the same way; which Units a selection picks changes only when the Space or Target evaluates it again. A selection's Where may name that Space as EvaluatingSpace, as in `Space.ReleaseTargetID = EvaluatingSpace.ReleaseTargetID`, or that Target as EvaluatingTarget, as in `Space.ReleaseTargetID = EvaluatingTarget.TargetID`; the one not evaluating it is NULL, and no comparison with it holds. Only Units of the trigger's ToolchainType are selected, and whoever makes the Space's or Target's write needs Use permission on each. The function is passed the selected Units' head data as one entry, only the resources the selection's WhereResource matches if it has one, with each document's origin in OtherDataOrigins; it runs with whatever was selected, nothing included. A key is in either OtherUnitIDs or OtherUnitSelections. */
+            /** @description Selections of other Units to pass to the trigger's function as OtherData, by the key the function reads them under. Each Space and Target that selects the trigger evaluates them when it evaluates its triggers -- when it is created, when its WhereTrigger or TriggerFilterID changes, and on refresh_triggers -- and records the Units each picked in its TriggerOtherUnitIDs. A change to the data of a Unit recorded re-runs the trigger on the Units it applies to there, and a Unit recorded can be deleted, which removes it from the record and re-runs the trigger the same way; which Units a selection picks changes only when the Space or Target evaluates it again. A selection's Where may name that Space as EvaluatingSpace, as in `Space.ReleaseTargetID = EvaluatingSpace.ReleaseTargetID`, or that Target as EvaluatingTarget, as in `Space.ReleaseTargetID = EvaluatingTarget.TargetID`; the one not evaluating it is NULL, and no comparison with it holds. Only Units of the trigger's ToolchainType are selected, and whoever makes the Space's or Target's write needs Use permission on each. The function is passed the selected Units' head data as one entry, only the resources the selection's WhereResource matches if it has one, with each document's origin in OtherDataOrigins; it runs with whatever was selected, nothing included. A Release trigger evaluates its selections when a Release is checked instead, for the Space publishing it and, if the Release's Target selects the trigger, for the Target: a Unit already recorded is read whoever publishes, a Unit newly picked is read if the publisher has Use permission on it and is otherwise left out, with a note on the trigger's failures saying how many were, and each is read as it was last released, or as the Release bundles it; a Unit never released is left out, as are the Units the trigger checks in the Release. A key is in either OtherUnitIDs or OtherUnitSelections. */
             OtherUnitSelections?: {
                 [key: string]: components["schemas"]["OtherUnitSelection"];
             };
@@ -9866,6 +9854,12 @@ export interface components {
         UUID: string;
         /** @description Response to unarchiving an entity. */
         UnarchiveResponse: {
+            /**
+             * Format: uuid
+             * @description For a Link copied from a Link that is now archived or deleted, the ID of that Link. The unarchived Link no longer names it as its upstream, so promotion leaves the Link in its Space rather than archive it again.
+             * @example 248df4b7-aa70-47b8-a036-33ac447e668d
+             */
+            ClearedUpstreamLinkID?: string;
             /** @description Error information if the unarchive failed. */
             Error?: components["schemas"]["ResponseError"];
             /** @description The Slug the entity had before it was archived, when another entity has taken it since. The entity keeps the Slug the archive gave it, id followed by its ID, and can be renamed. */
@@ -10079,19 +10073,19 @@ export interface components {
         UnitConflictSelector: {
             /** @description Match Guarded and GuardWithheld conflicts every one of whose guards is named here, as key or key=value; empty matches any conflict, guarded or not */
             Guards?: string[];
-            /** @description Match conflicts at this path; empty matches any path, including resource-level conflicts. An element of a list may be named by position (spec.data.0.secretKey), by merge key (containers.?name=main.image), or as the conflict records it, and * matches any one list element or map key (spec.data.*.secretKey). With Undismiss, the path names dismissals as Permanent recorded them: empty, the one on the resource as a whole; *, every one; a path, the one recorded at that path, a pattern included. */
+            /** @description Match conflicts at this path; empty matches any path, including resource-level conflicts. An element of a list may be named by position (spec.data.0.secretKey), by merge key (containers.?name=main.image), or as the conflict records it, and * matches any one list element or map key (spec.data.*.secretKey). */
             Path?: string;
             /** @description Match conflicts dropped for this reason, as their Reason names it; empty matches any reason */
             Reason?: string;
             /** @description Match conflicts on this resource, by its whole name (namespace/name, or /name for a cluster-scoped Kubernetes resource) or a name it had before a rename; empty matches any resource */
             ResourceName?: string;
-            /** @description Match conflicts on every resource with this name without its namespace, now or before a rename; empty matches any. With Permanent or Undismiss it has to match only one resource. */
+            /** @description Match conflicts on every resource with this name without its namespace, now or before a rename; empty matches any. */
             ResourceNameWithoutScope?: string;
             /** @description Match conflicts on resources of this type, in any API version; empty matches any type. With ResourceName, it picks out one of several resources of that name. */
             ResourceType?: string;
         };
         UnitConflictsRequest: {
-            /** @description Apply re-applies the withheld change; Dismiss drops the conflict without changing the configuration data; Undismiss removes dismissals recorded with Permanent */
+            /** @description Apply re-applies the withheld change; Dismiss drops the conflict without changing the configuration data */
             Action?: string;
             /**
              * Format: uuid
@@ -10099,13 +10093,11 @@ export interface components {
              * @example 248df4b7-aa70-47b8-a036-33ac447e668d
              */
             ChangeSetID?: string;
-            /** @description With Apply, the classes of guarded reason the applied changes are cleared for, as a list of {Key, Operator, Values} requirements. A withheld value is written only where the guards at its path admit this clearance, and a withheld guard change only where the guards already at its path do; the request is refused otherwise. Not taken by Dismiss or Undismiss, which write no configuration data and no guards. */
+            /** @description With Apply, the classes of guarded reason the applied changes are cleared for, as a list of {Key, Operator, Values} requirements. A withheld value is written only where the guards at its path admit this clearance, and a withheld guard change only where the guards already at its path do; the request is refused otherwise. Not taken by Dismiss, which writes no configuration data and no guards. */
             Clearance?: components["schemas"]["Clearance"];
             /** @description Report what the request would do without writing anything. The response carries the Unit as it would be. */
             DryRun?: boolean;
-            /** @description With Dismiss, also dismiss the conflicts each selector matches whenever a later merge reports them. Each selector names one resource, by ResourceName or ResourceNameWithoutScope, and a Reason, and Guards for a guard-caused reason; an empty Path covers every path of the resource. */
-            Permanent?: boolean;
-            /** @description Which outstanding conflicts to act on. Empty acts on all of them. Permanent and Undismiss need at least one, each naming a ResourceName or ResourceNameWithoutScope, and for Permanent a Reason. */
+            /** @description Which outstanding conflicts to act on. Empty acts on all of them. */
             Select?: components["schemas"]["UnitConflictSelector"][];
         };
         UnitConflictsResponse: {
@@ -10118,10 +10110,6 @@ export interface components {
             /** @description Number of conflicts dropped without changing the configuration data */
             Dismissed?: number;
             Error?: components["schemas"]["ResponseError"];
-            /** @description Number of permanent dismissals recorded, each a reason (or a reason and a guard) at one path of one resource */
-            Recorded?: number;
-            /** @description Number of permanent dismissals removed by Undismiss */
-            Removed?: number;
             /** @description The Unit as the request left it, or would have left it for a dry run */
             Unit?: components["schemas"]["Unit"];
         };
@@ -10261,7 +10249,7 @@ export interface components {
             UnitID?: string;
         };
         UnitPathReport: {
-            /** @description The path's own annotations other than guards, their inheritance and conflict dismissals, by kind. The field's Guards are those that apply to it, its ancestors' and its resource's included. */
+            /** @description The path's own annotations other than guards and their inheritance, by kind. The field's Guards are those that apply to it, its ancestors' and its resource's included. */
             Annotations?: {
                 [key: string]: {
                     [key: string]: string;
@@ -10271,8 +10259,6 @@ export interface components {
             Changes?: components["schemas"]["BlamePathChange"][];
             /** @description The comments the unit's configuration has about the field: above it, at the end of its line, and below it. Absent when it has none. */
             ConfigComments?: components["schemas"]["BlameConfigComments"];
-            /** @description Every conflict dismissal covering the field, each with the Path it is recorded at: the field's, a pattern naming it, or empty for one on its resource as a whole. */
-            ConflictDismissals?: components["schemas"]["BlameConflictDismissal"][];
             /** @description The field, as the unit's blame reports it, without its Chain: Changes carries the chain with its records. */
             Field?: components["schemas"]["BlameField"];
             /** @description Every change this unit recorded to the field, oldest first; returned when history is requested. */
@@ -10495,6 +10481,8 @@ export interface components {
             Files?: components["schemas"]["UploadRequestFile"][];
             /** @description The bundle is part of what its source owns: Units the source owns that it leaves out are left alone rather than emptied. */
             Partial?: boolean;
+            /** @description Replace each Unit of a file in the bundle with what the file states, rather than merging the file's changes since the last upload into it: a change made in ConfigHub since, by a function, an edit or a Link, is overwritten unless it is guarded, and a Unit is written even when the file has not changed. Entity documents are always merged. */
+            Replace?: boolean;
             Source?: components["schemas"]["UploadSourceInfo"];
             /** @description Labels applied to every Space, merge-patch: keys given are set, keys omitted are left alone. */
             SpaceLabels?: {
@@ -46556,7 +46544,7 @@ export interface operations {
                 /**
                  * @description Only the fields with at least one of these flags, comma-separated. Conflict,Absent,Finding,ValidationError,ValidationWarning selects the fields that need attention.
                  *
-                 *     Supported values: Protected, Guarded, Conflict, ConflictDismissed, Absent, Deleted, Finding, ValidationError, ValidationWarning, Upgraded, SetByLink, SetByTrigger, ChangeOrder, Unreleased, Needed, Provided.
+                 *     Supported values: Protected, Guarded, Conflict, Absent, Deleted, Finding, ValidationError, ValidationWarning, Upgraded, SetByLink, SetByTrigger, ChangeOrder, Unreleased, Needed, Provided.
                  */
                 flags?: string;
                 /** @description Follow each merge and Link resolve into the unit it took the value from, to where the value was set. Default true; false reports each unit's own record, which names the upstream unit without reading it. */
@@ -55409,7 +55397,7 @@ export interface operations {
                 /**
                  * @description Only the fields with at least one of these flags, comma-separated. Conflict,Absent,Finding,ValidationError,ValidationWarning selects the fields that need attention.
                  *
-                 *     Supported values: Protected, Guarded, Conflict, ConflictDismissed, Absent, Deleted, Finding, ValidationError, ValidationWarning, Upgraded, SetByLink, SetByTrigger, ChangeOrder, Unreleased, Needed, Provided.
+                 *     Supported values: Protected, Guarded, Conflict, Absent, Deleted, Finding, ValidationError, ValidationWarning, Upgraded, SetByLink, SetByTrigger, ChangeOrder, Unreleased, Needed, Provided.
                  */
                 flags?: string;
                 /** @description Follow each merge and Link resolve into the unit it took the value from, to where the value was set. Default true; false reports each unit's own record, which names the upstream unit without reading it. */
