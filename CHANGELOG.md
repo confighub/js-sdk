@@ -7,6 +7,18 @@ version; `X.Y` names the ConfigHub API the packages were generated against (see 
 GitHub release's notes. An "API spec" entry is a re-pin to a new ConfigHub release and
 lists what the generated surface gained or lost.
 
+## 0.11.45 — 2026-12-17
+
+### API
+
+Compared with ConfigHub `v0.11.44`:
+
+#### Added (3)
+
+- field `PromoteLinkResult.Paths`
+- field `PromoteLinkResult.Withheld`
+- field `TriggerOtherUnits.Hashes`
+
 ## 0.11.44 — 2026-12-17
 
 ### API

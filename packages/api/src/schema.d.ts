@@ -8208,7 +8208,7 @@ export interface components {
             Variant?: string;
         };
         PromoteLinkResult: {
-            /** @description Create, Unchanged, Skip, or Archive (the Link was copied from one that is archived or no longer exists). */
+            /** @description Create, Update (the upstream Link changed, and the change is applied to the copy), Unchanged, Diverged (an older copy that differs from the upstream Link keeps its values, which are now guarded), Blocked (the change can't be applied yet; see Error), Skip, or Archive (the Link was copied from one that is archived or no longer exists). */
             Action?: string;
             Error?: components["schemas"]["ResponseError"];
             FromUnitSlug?: string;
@@ -8218,9 +8218,11 @@ export interface components {
              * @example 248df4b7-aa70-47b8-a036-33ac447e668d
              */
             LinkID?: string;
-            /** @description Why the Link was skipped or archived, in words. */
+            /** @description Why the Link was skipped or archived, or which Link has its slug, in words. */
             Message?: string;
-            /** @description Adopted for an Unchanged Link, TargetUnitMissing for a Skip, or UpstreamLinkArchived or UpstreamLinkDeleted for an Archive; Deferred for a Create whose Unit a Resumable request has not yet cloned. */
+            /** @description For an Update, the fields of the Link it changes, or on a dry run would change; for a Diverged Link, the fields where the copy keeps its own values. */
+            Paths?: string[];
+            /** @description Adopted for an Unchanged Link, TargetUnitMissing for a Skip, or UpstreamLinkArchived or UpstreamLinkDeleted for an Archive; Deferred for a Create or Update a Resumable request has not yet written; SlugTaken for a copy that can't have the upstream Link's slug because another Link of the Space has it. */
             Reason?: string;
             Slug?: string;
             ToSpaceSlug?: string;
@@ -8230,6 +8232,8 @@ export interface components {
              * @example 248df4b7-aa70-47b8-a036-33ac447e668d
              */
             UpstreamLinkID?: string;
+            /** @description For an Update, the fields the upstream Link changed that the copy's guards hold, withheld as conflicts on its backing Unit. */
+            Withheld?: string[];
         };
         PromoteRequest: {
             /** @description Recorded on each Unit write. */
@@ -9839,6 +9843,8 @@ export interface components {
             Trigger?: components["schemas"]["Trigger"];
         };
         TriggerOtherUnits: {
+            /** @description A hash, at the position of each Unit in UnitIDs, of the resources the selection passes from it, as of its head. Empty where not yet computed. */
+            Hashes?: string[];
             Key?: string;
             /**
              * Format: uuid

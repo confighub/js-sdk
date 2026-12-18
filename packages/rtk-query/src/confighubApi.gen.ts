@@ -17270,6 +17270,8 @@ export type Space = {
   WhereTrigger?: string;
 };
 export type TriggerOtherUnits = {
+  /** A hash, at the position of each Unit in UnitIDs, of the resources the selection passes from it, as of its head. Empty where not yet computed. */
+  Hashes?: string[];
   Key?: string;
   TriggerID?: string;
   UnitIDs?: Uuid[] | null;
@@ -20497,20 +20499,24 @@ export type PromoteGateResult = {
   Variant?: string;
 };
 export type PromoteLinkResult = {
-  /** Create, Unchanged, Skip, or Archive (the Link was copied from one that is archived or no longer exists). */
+  /** Create, Update (the upstream Link changed, and the change is applied to the copy), Unchanged, Diverged (an older copy that differs from the upstream Link keeps its values, which are now guarded), Blocked (the change can't be applied yet; see Error), Skip, or Archive (the Link was copied from one that is archived or no longer exists). */
   Action?: string;
   Error?: ResponseError;
   FromUnitSlug?: string;
   /** Absent for a Link a dry run would create. */
   LinkID?: string;
-  /** Why the Link was skipped or archived, in words. */
+  /** Why the Link was skipped or archived, or which Link has its slug, in words. */
   Message?: string;
-  /** Adopted for an Unchanged Link, TargetUnitMissing for a Skip, or UpstreamLinkArchived or UpstreamLinkDeleted for an Archive; Deferred for a Create whose Unit a Resumable request has not yet cloned. */
+  /** For an Update, the fields of the Link it changes, or on a dry run would change; for a Diverged Link, the fields where the copy keeps its own values. */
+  Paths?: string[];
+  /** Adopted for an Unchanged Link, TargetUnitMissing for a Skip, or UpstreamLinkArchived or UpstreamLinkDeleted for an Archive; Deferred for a Create or Update a Resumable request has not yet written; SlugTaken for a copy that can't have the upstream Link's slug because another Link of the Space has it. */
   Reason?: string;
   Slug?: string;
   ToSpaceSlug?: string;
   ToUnitSlug?: string;
   UpstreamLinkID?: string;
+  /** For an Update, the fields the upstream Link changed that the copy's guards hold, withheld as conflicts on its backing Unit. */
+  Withheld?: string[];
 };
 export type MergeAlreadyHere = {
   /** The downstream Unit's RevisionNum that made the same change. */
