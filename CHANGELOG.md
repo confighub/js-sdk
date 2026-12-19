@@ -7,6 +7,24 @@ version; `X.Y` names the ConfigHub API the packages were generated against (see 
 GitHub release's notes. An "API spec" entry is a re-pin to a new ConfigHub release and
 lists what the generated surface gained or lost.
 
+## 0.11.48 — 2026-12-19
+
+### Changes
+
+- `@confighub/api`, `@confighub/rtk-query`: `User` and `Group` have `OrganizationID`. A User and a
+  Group belong to one Organization, so a person who signs in to two Organizations is a User in
+  each, with a different `UserID` in each; a `Username` is unique in its Organization, where it
+  was unique across ConfigHub.
+
+### API
+
+Compared with ConfigHub `v0.11.47`:
+
+#### Added (2)
+
+- field `Group.OrganizationID`
+- field `User.OrganizationID`
+
 ## 0.11.47 — 2026-12-18
 
 ### API

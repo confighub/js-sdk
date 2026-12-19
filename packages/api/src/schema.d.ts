@@ -7232,7 +7232,7 @@ export interface components {
             /** @description Last parameter may be repeated */
             VarArgs?: boolean;
         };
-        /** @description A Group of Users, a subject in an entity's Permissions. Groups and their membership are managed in the identity provider, and like Users are not scoped to an Organization; a Group is provisioned when a User in it logs in. Bot Users are the exception: they are added to a Group through the API. */
+        /** @description A Group of Users, a subject in an entity's Permissions. Groups and their membership are managed in the identity provider. A Group, like a User, is in one Organization, and is provisioned there when a User in it logs in. Bot Users are the exception: they are added to a Group through the API. */
         Group: {
             /**
              * Format: date-time
@@ -7254,6 +7254,11 @@ export interface components {
             GroupID?: string;
             /** @description The reason the entity is hidden, if it is. A hidden entity is left out of List and Search results, and of what bulk operations act on, unless the include_hidden parameter names its reason or is *, or the where parameter names the entity by Slug or ID. ConfigHub/YAML Units are created hidden with the reason BackingUnit unless given another. */
             HiddenReason?: string;
+            /**
+             * Format: uuid
+             * @example 248df4b7-aa70-47b8-a036-33ac447e668d
+             */
+            readonly OrganizationID?: string;
             /** @description Unique URL-safe identifier for the entity. */
             Slug: string;
             /**
@@ -10650,6 +10655,11 @@ export interface components {
             GroupIDs?: components["schemas"]["UUID"][];
             /** @description The reason the entity is hidden, if it is. A hidden entity is left out of List and Search results, and of what bulk operations act on, unless the include_hidden parameter names its reason or is *, or the where parameter names the entity by Slug or ID. ConfigHub/YAML Units are created hidden with the reason BackingUnit unless given another. */
             HiddenReason?: string;
+            /**
+             * Format: uuid
+             * @example 248df4b7-aa70-47b8-a036-33ac447e668d
+             */
+            readonly OrganizationID?: string;
             /** @description The URL to get the profile avatar picture of the User. */
             ProfilePictureURL?: string;
             /** @description Unique URL-safe identifier for the entity. */
@@ -10666,7 +10676,7 @@ export interface components {
              * @example 248df4b7-aa70-47b8-a036-33ac447e668d
              */
             UserID?: string;
-            /** @description Unique username for a User. Must be unique for all of Confighub. */
+            /** @description Username of a User. Unique in the User's Organization. */
             Username?: string;
             /**
              * Format: int64
@@ -21757,7 +21767,7 @@ export interface operations {
                  *     and string, UUID and time literals are quoted with single quotes.
                  *     The syntax, with its operators, is described at https://docs.confighub.com/background/concepts/filters/.
                  *
-                 *     Supported attributes for filtering on Group: CreatedAt, DisplayName, ExternalID, GroupID, Slug, UpdatedAt.
+                 *     Supported attributes for filtering on Group: CreatedAt, DisplayName, ExternalID, GroupID, OrganizationID, Slug, UpdatedAt.
                  *
                  *     The whole string must be query-encoded.
                  */
@@ -21809,7 +21819,7 @@ export interface operations {
                 /**
                  * @description Fields to sort Group results by, comma-separated, each as `ASC:Field`, `DESC:Field` or `Field`, as in `DisplayName,DESC:CreatedAt`; then by ID.
                  *
-                 *     Supported attributes for ordering Group: CreatedAt, DisplayName, ExternalID, GroupID, Slug, UpdatedAt.
+                 *     Supported attributes for ordering Group: CreatedAt, DisplayName, ExternalID, GroupID, OrganizationID, Slug, UpdatedAt.
                  *
                  *     Described at https://docs.confighub.com/developer/api-overview/#order_by.
                  */
@@ -56188,7 +56198,7 @@ export interface operations {
                  *     and string, UUID and time literals are quoted with single quotes.
                  *     The syntax, with its operators, is described at https://docs.confighub.com/background/concepts/filters/.
                  *
-                 *     Supported attributes for filtering on User: CreatedAt, DisplayName, ExternalID, GroupIDs, HiddenReason, Slug, UpdatedAt, UserID, Username.
+                 *     Supported attributes for filtering on User: CreatedAt, DisplayName, ExternalID, GroupIDs, HiddenReason, OrganizationID, Slug, UpdatedAt, UserID, Username.
                  *
                  *     The whole string must be query-encoded.
                  */
@@ -56240,7 +56250,7 @@ export interface operations {
                 /**
                  * @description Fields to sort User results by, comma-separated, each as `ASC:Field`, `DESC:Field` or `Field`, as in `DisplayName,DESC:CreatedAt`; then by ID.
                  *
-                 *     Supported attributes for ordering User: CreatedAt, DisplayName, ExternalID, HiddenReason, Slug, UpdatedAt, UserID, Username.
+                 *     Supported attributes for ordering User: CreatedAt, DisplayName, ExternalID, HiddenReason, OrganizationID, Slug, UpdatedAt, UserID, Username.
                  *
                  *     Described at https://docs.confighub.com/developer/api-overview/#order_by.
                  */

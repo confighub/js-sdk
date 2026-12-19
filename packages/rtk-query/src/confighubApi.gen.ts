@@ -8693,7 +8693,7 @@ export type ListGroupsApiArg = {
     and string, UUID and time literals are quoted with single quotes.
     The syntax, with its operators, is described at https://docs.confighub.com/background/concepts/filters/.
     
-    Supported attributes for filtering on Group: CreatedAt, DisplayName, ExternalID, GroupID, Slug, UpdatedAt.
+    Supported attributes for filtering on Group: CreatedAt, DisplayName, ExternalID, GroupID, OrganizationID, Slug, UpdatedAt.
     
     The whole string must be query-encoded. */
   where?: string;
@@ -8731,7 +8731,7 @@ export type ListGroupsApiArg = {
   limit?: number;
   /** Fields to sort Group results by, comma-separated, each as `ASC:Field`, `DESC:Field` or `Field`, as in `DisplayName,DESC:CreatedAt`; then by ID.
     
-    Supported attributes for ordering Group: CreatedAt, DisplayName, ExternalID, GroupID, Slug, UpdatedAt.
+    Supported attributes for ordering Group: CreatedAt, DisplayName, ExternalID, GroupID, OrganizationID, Slug, UpdatedAt.
     
     Described at https://docs.confighub.com/developer/api-overview/#order_by. */
   orderBy?: string;
@@ -16540,7 +16540,7 @@ export type ListUsersApiArg = {
     and string, UUID and time literals are quoted with single quotes.
     The syntax, with its operators, is described at https://docs.confighub.com/background/concepts/filters/.
     
-    Supported attributes for filtering on User: CreatedAt, DisplayName, ExternalID, GroupIDs, HiddenReason, Slug, UpdatedAt, UserID, Username.
+    Supported attributes for filtering on User: CreatedAt, DisplayName, ExternalID, GroupIDs, HiddenReason, OrganizationID, Slug, UpdatedAt, UserID, Username.
     
     The whole string must be query-encoded. */
   where?: string;
@@ -16578,7 +16578,7 @@ export type ListUsersApiArg = {
   limit?: number;
   /** Fields to sort User results by, comma-separated, each as `ASC:Field`, `DESC:Field` or `Field`, as in `DisplayName,DESC:CreatedAt`; then by ID.
     
-    Supported attributes for ordering User: CreatedAt, DisplayName, ExternalID, HiddenReason, Slug, UpdatedAt, UserID, Username.
+    Supported attributes for ordering User: CreatedAt, DisplayName, ExternalID, HiddenReason, OrganizationID, Slug, UpdatedAt, UserID, Username.
     
     Described at https://docs.confighub.com/developer/api-overview/#order_by. */
   orderBy?: string;
@@ -17588,6 +17588,7 @@ export type GroupRead = {
   GroupID?: string;
   /** The reason the entity is hidden, if it is. A hidden entity is left out of List and Search results, and of what bulk operations act on, unless the include_hidden parameter names its reason or is *, or the where parameter names the entity by Slug or ID. ConfigHub/YAML Units are created hidden with the reason BackingUnit unless given another. */
   HiddenReason?: string;
+  OrganizationID?: string;
   /** Unique URL-safe identifier for the entity. */
   Slug: string;
   /** The timestamp when the entity was last updated in "2023-01-01T12:00:00Z" format. */
@@ -17610,7 +17611,7 @@ export type User = {
   Slug: string;
   /** Unique identifier for a User. */
   UserID?: string;
-  /** Unique username for a User. Must be unique for all of Confighub. */
+  /** Username of a User. Unique in the User's Organization. */
   Username?: string;
   /** An entity-specific sequence number used for optimistic concurrency control. The value read must be sent in calls to Update. */
   Version?: number;
@@ -17628,6 +17629,7 @@ export type UserRead = {
   GroupIDs?: Uuid[];
   /** The reason the entity is hidden, if it is. A hidden entity is left out of List and Search results, and of what bulk operations act on, unless the include_hidden parameter names its reason or is *, or the where parameter names the entity by Slug or ID. ConfigHub/YAML Units are created hidden with the reason BackingUnit unless given another. */
   HiddenReason?: string;
+  OrganizationID?: string;
   /** The URL to get the profile avatar picture of the User. */
   ProfilePictureURL?: string;
   /** Unique URL-safe identifier for the entity. */
@@ -17636,7 +17638,7 @@ export type UserRead = {
   UpdatedAt?: string;
   /** Unique identifier for a User. */
   UserID?: string;
-  /** Unique username for a User. Must be unique for all of Confighub. */
+  /** Username of a User. Unique in the User's Organization. */
   Username?: string;
   /** An entity-specific sequence number used for optimistic concurrency control. The value read must be sent in calls to Update. */
   Version?: number;
